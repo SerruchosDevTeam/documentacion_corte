@@ -1151,7 +1151,7 @@ Los tipos de cerveza definen la **vida útil** (días hasta el vencimiento) y el
 
 Los envases disponibles en el ejemplo son **Barril Euro**, **Barril Slim**, **Caja Latas** y **Petainer**.
 
-1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Cantidad máxima**, **Estado** y **Editar**.
+1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Máx. por pallet**, **Estado** y **Editar**.
 2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre**, la **Cantidad máxima por pallet**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
 3. Para **editar** o **activar/desactivar** un envase, usa **Editar** o el interruptor de **Estado**.
 
