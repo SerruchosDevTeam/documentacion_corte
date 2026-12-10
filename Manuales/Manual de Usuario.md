@@ -1151,17 +1151,17 @@ Los tipos de cerveza definen la **vida útil** (días hasta el vencimiento) y el
 
 Los envases disponibles en el ejemplo son **Barril Euro**, **Barril Slim**, **Caja Latas** y **Petainer**.
 
-1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Estado** y **Editar**.
-2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
+1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Cantidad máxima**, **Estado** y **Editar**.
+2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre**, la **Cantidad máxima por pallet**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
 3. Para **editar** o **activar/desactivar** un envase, usa **Editar** o el interruptor de **Estado**.
 
-> En esta versión, el formulario de envase solo pide **nombre** y **estado**: la **cantidad máxima por pallet no se configura aquí** (se gestiona como parámetro del sistema, no desde esta pantalla).
+La **cantidad máxima por pallet** es el límite de cajas o barriles que se acepta al ingresar o editar un pallet de ese envase (HU-09, [sección 4.10](#ingresos-patio)). Valores iniciales: Caja Latas 72, Barril Euro 16, Barril Slim 14 y Petainer 9. Si cambias el máximo, el formulario y el servidor usan el valor nuevo sin reiniciar; **los pallets ya registrados no cambian**. Solo el Jefe de planta administra esta pantalla.
 
 **Resultado esperado:** el envase queda disponible (o inactivo) para el registro de producción.
 
 ![Figura 7.4. Formulario para crear o editar un envase](imagenes/us-15/04-envases.png)
 
-*Figura 7.4. El envase se define solo con nombre y estado.*
+*Figura 7.4. Formulario de envase. La captura es anterior al campo de cantidad máxima por pallet.*
 
 ### 7.5. Administrar tipos de alerta
 

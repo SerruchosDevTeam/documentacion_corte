@@ -124,7 +124,7 @@
 | CU-21 | Cerrar sesión | — | Nuevo | Menú lateral | Implementado |
 | CU-22 | Ver panel principal | HU-6.3 | Nuevo | `/dashboard` | Implementado |
 | CU-23 | Gestionar mi perfil | — | Nuevo | `/mi-perfil` | Implementado |
-| CU-24 | Consultar inventario por ubicación (Patio / Bodega 2) | — | Nuevo | `/patio`, `/bodega-2` | Implementado (solo consulta) |
+| CU-24 | Consultar inventario por ubicación (Patio / Bodega 2) | HU-09 (Patio) | Nuevo | `/patio`, `/bodega-2` | Implementado. Desde HU-09, Patio también permite ingresar, editar y eliminar (ver nota HU-09 en CU-24) |
 | CU-25 | Ubicar en la cámara un pallet del patio | HU-3.1 (US-04) | Nuevo (DPO-005) | — | No implementado |
 
 **Cambios de alcance decididos por el Product Owner (29/09/2026, SRS §0.5):**
@@ -1065,6 +1065,22 @@ El detalle **no muestra la posición** del pallet (H-29).
 - Respuesta: `{ configured: boolean, rows: InventoryRow[] }`.
 
 ---
+
+
+#### Actualización HU-09 (10-12-2026): gestión de ingresos del Patio
+
+La pantalla `/patio` ya no es solo de consulta. Componentes: `bodegas/InventarioUbicacion`, `pallets/NuevoIngresoPatioModal`, `pallets/EditarPalletButton`, `EditarPalletModal`, `EditarPalletCampos`, `ConfirmarEdicionPallet`, `EliminarPalletButton` y `hooks/usePalletPermissions`.
+
+| Acción | Quién | Endpoint | Resultado |
+| --- | --- | --- | --- |
+| Nuevo ingreso | Todos los cargos | `POST /api/warehouses/locations/patio/ingresos` | Crea los pallets en `PATIO`; fecha de envasado no futura; cantidad hasta el máximo del envase; nota de hasta 1000 caracteres |
+| Editar (lápiz) | Encargado de calidad y Jefe de planta | `GET /api/pallets/{id}/edicion` y `PUT /api/pallets/{id}/datos` | Alcance "Solo este pallet" o "Todo el lote"; la cerveza solo cambia con el lote; 409 si otra persona lo cambió |
+| Eliminar (papelera) | Encargado de calidad y Jefe de planta | `DELETE /api/pallets/{id}/patio` | Baja lógica: estado `ELIMINADO`, sin borrar el pallet |
+
+- Los botones Editar y Eliminar se ocultan a los cargos sin permiso (`GET /api/pallets/permisos`); el backend responde 403.
+- Los avisos aparecen arriba a la derecha y se van a los 4 segundos: "N pallet(s) registrado(s) en Patio.", "Pallet marcado como Eliminado." y el aviso de guardado.
+- Los pallets `ELIMINADO` no aparecen en Patio, Inventario ni en la edición de lote. El estado `ELIMINADO` se agrega a la lista de estados de pallet.
+- Resuelve para Patio el hallazgo H-04 (botones sin acción), que sigue vigente en la Lista de Ingresos.
 
 ## 5. Diccionario de datos del frontend
 
