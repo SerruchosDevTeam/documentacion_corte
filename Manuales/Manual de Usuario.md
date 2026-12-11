@@ -2,9 +2,9 @@
 
 **Cervecería Cuello Negro**
 
-**Edición:** 1.9 · **Fecha:** 26 de octubre de 2026
+**Edición:** 2.0 · **Fecha:** 7 de diciembre de 2026
 
-**Aplicación documentada:** HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
+**Aplicación documentada:** HU-08 (sección 4.9): frontend `4711cd3` y backend `75547f1`, rama `hu-08-detalle-lote`. HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
 
 Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida y la configuración de parámetros. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
 
@@ -17,6 +17,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
 4. [Gemelo Digital 2D — Bodega 1 — HU-06](#bodega-1)
    - [Cambio solicitado T-01: nueva distribución](#cambio-t-01)
    - [Editar y reorganizar pallets — HU-12](#editar-reorganizar)
+   - [Historial del pallet, pallets del lote y búsqueda de lote — HU-08](#detalle-lote)
 5. [Despacho de pallets (1 y varios) — HU-11](#despachos)
 6. [Alertas FEFO/FIFO y de vencimiento — HU-14](#alertas)
 7. [Configuración Data-Driven de parámetros — HU-10](#configuracion)
@@ -29,6 +30,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Validación de HU-14](#validacion-hu-14)
    - [Validación de HU-10](#validacion-hu-10)
    - [Revisión de HU-04](#validacion-hu-04)
+   - [Validación de HU-08](#validacion-hu-08)
 
 <a id="acceso"></a>
 
@@ -692,6 +694,73 @@ se confirma un guardado parcial.
 aislamiento de los cambios individuales, corrección de la cerveza en todo el lote,
 rechazo de revisiones desactualizadas y reglas de cámara; comprobación de tipos del frontend. Las
 pruebas de guardado y reorganización revierten todos sus datos temporales.
+
+<a id="detalle-lote"></a>
+
+### 4.9. Historial del pallet, pallets del lote y búsqueda de lote — HU-08
+
+Esta sección explica cómo revisar qué le ha pasado a un pallet, qué otros pallets tiene su lote y cómo encontrar un lote en el mapa sin perder de vista el resto de la cámara. Todos los cargos pueden usar estas funciones.
+
+#### Antes de comenzar
+
+- Ten una sesión iniciada con cualquier cargo.
+- Entra a **Vista de Cámara** desde el menú lateral y espera a que cargue el mapa.
+- Si estás en **Reorganizar**, sal de ese modo: mientras reorganizas no se abre el detalle ni se resalta la búsqueda.
+
+#### Revisar el historial de un pallet
+
+1. Toca el pallet en el mapa. Si está en una torre, toca el nivel que quieres revisar.
+2. En el panel de detalle, baja hasta **Historial de movimientos**.
+3. Lee los eventos de arriba hacia abajo: el primero es el más reciente. Cada evento muestra qué pasó, la fecha y hora, quién lo hizo y la cantidad.
+
+| Evento | Qué significa |
+|---|---|
+| Ingreso registrado en Patio / en una posición | Cuándo y quién registró el pallet |
+| Movimiento desde … hacia … | Un cambio de posición, por ejemplo al reorganizar la cámara |
+| Corrección de pallet … | Una edición; muestra el valor anterior y el nuevo (por ejemplo, `Cantidad: 16 → 14`) |
+| Despacho hacia … | La salida del pallet |
+
+Si el pallet no tiene eventos, verás **Sin movimientos registrados.** Eso no es un error.
+
+**Resultado esperado:** reconoces cuándo entró el pallet, si se movió o corrigió, y quién lo hizo.
+
+#### Revisar los pallets del mismo lote
+
+1. Con el detalle abierto, revisa la sección **Pallets del lote (N)**. N es la cantidad de pallets del lote.
+2. Cada pallet muestra su número, su estado, su posición y su cantidad. El que estás viendo dice **este pallet**.
+3. Para abrir otro pallet del lote que esté en la cámara, tócalo en la lista. El panel cambia a ese pallet.
+
+La lista incluye los pallets del lote que están en Patio, En Cámara, En Camión o despachados. Los pallets eliminados no aparecen y no cuentan en el total. Desde la lista solo se abren los pallets que están en esta cámara: los demás se muestran como referencia.
+
+El detalle de un pallet en Patio o Bodega 2 también muestra el historial y los pallets del lote.
+
+**Resultado esperado:** sabes dónde está cada pallet del lote sin buscarlo uno por uno.
+
+#### Buscar un lote en la cámara
+
+1. Sobre el mapa, en **Buscar lote en esta cámara**, escribe el código del lote, por ejemplo `26-245`.
+2. Mientras escribes, aparece una lista con los lotes de la cámara que contienen ese texto. Puedes elegir uno de la lista.
+3. Pulsa **Buscar** o la tecla Enter.
+4. Revisa el mapa: los pallets del lote quedan resaltados y el resto se ve atenuado, pero sigue visible. La vista se desplaza hasta los pallets encontrados.
+5. Lee el mensaje bajo el buscador. Por ejemplo, **Lote 26-245: 2 pallets encontrados**, junto al estilo de la cerveza.
+
+Puedes escribir solo una parte del código, por ejemplo `24`. En ese caso se resaltan todos los lotes que lo contienen y el mensaje dice cuántos son, por ejemplo **3 lotes con «24»**. Las mayúsculas y los espacios al inicio o al final no cambian el resultado. Si escribes un código completo, solo se resalta ese lote: `26-245` no resalta `26-2450`.
+
+**Resultado esperado:** encuentras todos los pallets del lote en la cámara, incluidos los que están apilados.
+
+#### Limpiar la búsqueda
+
+Pulsa **Limpiar**. El mapa vuelve a verse normal, el campo queda vacío y el mensaje vuelve a decir «Busca un lote para resaltar sus pallets sin ocultar los demás.».
+
+#### Si algo no funciona
+
+| Situación | Qué hacer |
+|---|---|
+| «No hay pallets con «X» en esta cámara.» | El lote no existe o no tiene pallets en esta cámara (por ejemplo, está solo en Patio). Búscalo en **Inventario**, donde se ven las tres ubicaciones. |
+| El botón **Buscar** no se puede pulsar | El campo está vacío o tiene solo espacios. Escribe un código. |
+| «La búsqueda no está disponible hasta cargar los datos.» | El mapa no ha cargado. Espera o pulsa **Reintentar carga**. |
+| El historial muestra un mensaje de error | Pulsa **Reintentar** en esa sección. Si sigue fallando, avisa al responsable. |
+| No puedo abrir un pallet de la lista del lote | Solo se abren los pallets que están en esta cámara. Para los de Patio o Bodega 2, ve a esa vista o a **Inventario**. |
 
 ---
 
@@ -1437,5 +1506,45 @@ Entregar el capítulo 7 y solicitar: «Abre Configuración, agrega un estilo de 
 En un entorno de prueba, registrar un lote nuevo con varios pallets, verificar que el número de filas y los IDs coincidan con lo solicitado, actualizar Patio y comprobar la persistencia. Después, añadir uno o varios pallets al mismo lote en Patio y a otro lote que ya exista en Cámara; verificar que aparezcan solo las filas nuevas y que se conserve la cerveza y la fecha original. Probar una cerveza distinta para confirmar que se rechaza, y una foto inválida para comprobar su mensaje. Usar datos de prueba autorizados.
 
 Solicitar después a una persona ajena a la redacción que complete el recorrido de la sección 3.7 usando solo el manual. Debe distinguir **cantidad por pallet** de **número de pallets**, confirmar el estado **En patio** y saber qué comprobar antes de reintentar ante un error.
+
+**Revisor, fecha y observaciones:** pendientes.
+
+<a id="validacion-hu-08"></a>
+
+### 8.9. Validación de HU-08
+
+**Historia:** HU-08 — Detalle extendido del lote y búsqueda de lote (Trello, checklist «Criterios de Aceptación (PO)»).
+
+**Fecha:** 07-12-2026 · **Edición del manual:** 2.0. Se contrastó la sección 4.9 con el código de la rama `hu-08-detalle-lote` (frontend `4711cd3`, backend `75547f1`) y con la ejecución de QA en un entorno local con datos de prueba.
+
+#### Comprobaciones (QA)
+
+Casos de la planilla `CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestaña HU-08:
+
+| Caso | Criterio | Resultado |
+|---|---|---|
+| HU08-CP-01 | CA-01 datos del detalle | Aprobado (02-12-2026) |
+| HU08-CP-02 | CA-02 fecha de envasado y vencimiento | Aprobado (02-12-2026) |
+| HU08-CP-03 | CA-07 búsqueda por código completo | Aprobado (02-12-2026) |
+| HU08-CP-04 | CA-11 error de carga y Reintentar | Aprobado (02-12-2026) |
+| HU08-CP-05 | CA-03 historial del más reciente al más antiguo | Aprobado (02-12-2026) |
+| HU08-CP-06 | CA-03 historial para todos los cargos | Falló el 02-12 (Reparto sin historial); aprobado en la re-prueba del 07-12-2026 |
+| HU08-CP-07 | CA-04 «Sin movimientos registrados» | Aprobado (02-12-2026) |
+| HU08-CP-08 | CA-05 pallets activos y despachados del lote | **Bloqueado:** depende de HU-09 |
+| HU08-CP-09 | CA-05 sin pallets eliminados | Falló el 02-12 (eliminados visibles); aprobado en la re-prueba del 07-12-2026 |
+| HU08-CP-10 | CA-06 abrir otro pallet del lote | Aprobado (02-12-2026) |
+| HU08-CP-11 | CA-08 búsqueda parcial y sin mayúsculas | Aprobado (02-12-2026) |
+| HU08-CP-12 | CA-09 lote inexistente y campo vacío | Aprobado (02-12-2026) |
+| HU08-CP-13 | CA-10 Limpiar | Aprobado (02-12-2026) |
+
+#### Límites de la versión documentada
+
+- La lista de pallets del lote con un pallet despachado (CP-08) se vuelve a probar cuando se integre HU-09.
+- La búsqueda solo considera los pallets En Cámara de esta cámara. Un lote inexistente y uno que está solo en Patio muestran el mismo mensaje (observación de QA en CP-12; es el comportamiento acordado).
+- QA observó en CP-01 que el panel de detalle puede quedar estrecho con las secciones nuevas. No bloquea.
+
+#### Revisión con un compañero — pendiente
+
+Entregar la sección 4.9 y una cuenta de prueba, y solicitar: «Busca el lote que te indicamos, abre uno de sus pallets, revisa quién lo movió por última vez, abre otro pallet del mismo lote desde la lista y limpia la búsqueda, usando solo el manual».
 
 **Revisor, fecha y observaciones:** pendientes.

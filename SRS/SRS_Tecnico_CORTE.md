@@ -20,6 +20,8 @@
 > Cada requisito indica su estado. Las brechas, la deuda técnica y las preguntas abiertas están en §83–§86.
 >
 > **Versión 0.2.** El Product Owner respondió las ambigüedades del borrador el 29/09/2026. Sus decisiones (**DPO-xxx**, §0.5) definen el comportamiento esperado y prevalecen sobre las HU y el código cuando difieren.
+>
+> **Actualización 07/12/2026 (HU-08).** Se agregan RF-GD-04 y RF-MOV-03, API-035, sus criterios y casos de prueba, y las decisiones DPO-035 a DPO-038. Versión analizada: rama `hu-08-detalle-lote` (backend `75547f1`, frontend `4711cd3`).
 
 **Estados de requisito usados en este documento**
 
@@ -244,6 +246,15 @@ Cuando una decisión contradice una HU o el código, **prevalece la decisión**.
 | DPO-032 | Al término del convenio, el sistema **se traspasa al cliente**, porque el servidor del curso es temporal. Dónde se alojará se definirá más adelante con TI del cliente | PA-009 (en parte) |
 | DPO-033 | La priorización MoSCoW (§10) queda **aprobada** con los ajustes de estas decisiones | §10 |
 | DPO-034 | Responsables: **DevOps**, Giorgio Carlin; **desarrollo frontend**, Javier Martínez | §0.3 |
+
+**Detalle del lote y búsqueda (HU-08, 30/11/2026)**
+
+| ID | Decisión | Resuelve |
+|---|---|---|
+| DPO-035 | «Pallets del lote» muestra los pallets activos y los despachados, y **oculta los eliminados** (`ELIMINADO`, HU-09) | RF-MOV-03 |
+| DPO-036 | El historial de movimientos es **por pallet**, no por lote | RF-MOV-03 |
+| DPO-037 | La búsqueda de lote existe **solo en la Vista de Cámara**. Patio y Bodega 2 se filtran en Inventario (HU-07) | RF-GD-04 |
+| DPO-038 | El historial del pallet y los pallets del lote son visibles para **todos los cargos** | RF-MOV-03 |
 
 **Criterios del análisis que no requirieron consulta** (corrigen fallas sin alternativas razonables):
 - El selector de perfil del menú lateral se elimina: el rol lo define el servidor (H-10).
@@ -1175,6 +1186,7 @@ En empate, gana la primera posición recorrida.
 | RF-GD-01 | Funcional | Visualizar el gemelo digital 2D de la cámara | Must | Implementado | Ángel L., Francisco H. | HU-4.3 · CU-09 · Gantt |
 | RF-GD-02 | Funcional | Ver el detalle del pallet desde el mapa | Must | Implementado | Ángel L., Javier M. | HU-4.4 · CU-10 · Gantt |
 | RF-GD-03 | Funcional | Operar en computador, tablet y celular | Must | Implementado (verificación pendiente) | Ángel L., Francisco H. | Gantt · Charter |
+| RF-GD-04 | Funcional | Buscar un lote en la Vista de Cámara | Should | Implementado (HU-08, pendiente de merge) | Francisco C. | HU-08 · DPO-037 |
 | RF-MB-01 | Funcional | Vista consolidada multi-bodega | Should | Parcial | Javier M., Francisco H. | Gantt · CU-24 |
 | RF-MB-02 | Funcional | Tránsitos entre bodegas | Should | Propuesto | Javier M., Francisco H. | Gantt · HU-3.1 |
 | RF-MB-03 | Funcional | Editor gráfico de planos (layout builder) | Could | Propuesto | Ángel L., Giorgio C. | Gantt · Charter |
@@ -1200,6 +1212,7 @@ En empate, gana la primera posición recorrida.
 | RF-CAL-03 | Funcional | Consultar el historial de notas | Should | Implementado | Full-stack | HU-4.4 · CU-10 |
 | RF-MOV-01 | Funcional | Registrar automáticamente los movimientos | Must | Parcial | Backend | HU-5.4 |
 | RF-MOV-02 | Funcional | Consultar el historial de ingresos, despachos y movimientos | Must | Implementado | Full-stack | HU-5.4 · CU-13 |
+| RF-MOV-03 | Funcional | Consultar el historial de un pallet y los pallets de su lote | Must | Implementado (HU-08, pendiente de merge) | Francisco C. | HU-08 · DPO-035, DPO-036, DPO-038 |
 | RF-AUD-01 | Funcional | Bitácora inalterable de cambios | Should | Parcial | Francisco H., Javier M. | Gantt · Charter |
 | RF-AUD-02 | Funcional | Reproducción histórica e informes consolidados | Should | Propuesto | Giorgio C., Francisco C. | HU-7.4 · CU-17 · Gantt |
 | RF-AUD-03 | Funcional | Visualizar y filtrar los logs de usuarios | Should | Parcial | Full-stack | HU-7.5 · CU-18 |
@@ -1842,6 +1855,33 @@ En empate, gana la primera posición recorrida.
 
 **Criterios de aceptación:** CA-RF-GD-03-01 (matriz de compatibilidad, §9.10)
 
+### RF-GD-04 — Buscar un lote en la Vista de Cámara
+
+**Descripción:** el sistema deberá permitir buscar un lote en la Vista de Cámara y resaltar sus pallets sin ocultar los demás.
+**Objetivo relacionado:** OBJ-001, OBJ-005 · **Actor principal:** todos
+**Prioridad:** Should · **Estado:** Implementado (HU-08, pendiente de merge)
+
+**Entradas:**
+
+| Campo | Tipo | Obligatorio | Validación |
+|---|---|---|---|
+| Lote | Texto | Sí | Se ignoran mayúsculas y espacios al inicio y al final. Vacío o solo espacios: Buscar deshabilitado |
+
+**Proceso:**
+1. Mientras se escribe, se sugieren los lotes de la cámara que contienen el texto.
+2. Al buscar, si el texto es un código completo, coincide solo ese lote (26-245 no incluye 26-2450). Si no, coinciden todos los lotes que lo contienen.
+3. La búsqueda se hace en el navegador, sobre los pallets En Cámara ya cargados (API-011). No consulta Patio ni Bodega 2 (DPO-037).
+
+**Salidas:**
+- Los pallets que coinciden, incluidos los apilados, quedan resaltados; los demás se atenúan y siguen visibles. La vista se desplaza hasta ellos.
+- Mensaje: «Lote X: N pallets encontrados» con el estilo, o «N lotes con «X»» si el texto es parcial.
+- Sin coincidencias: «No hay pallets con «X» en esta cámara.».
+- **Limpiar** quita el resaltado y vacía el campo.
+
+**Errores posibles:** ERR-040 (la cámara no cargó: el buscador queda deshabilitado con «Reintentar carga»)
+**Criterios de aceptación:** CA-RF-GD-04-01 a 03
+**Observación:** en modo Reorganizar no se aplica el resaltado.
+
 ## 8.7 Multi-bodega (MB)
 
 ### RF-MB-01 — Vista consolidada multi-bodega
@@ -2201,6 +2241,25 @@ En empate, gana la primera posición recorrida.
 **Errores posibles:** ERR-003, ERR-004, ERR-040 · **Casos de uso relacionados:** UC-013
 **Criterios de aceptación:** CA-RF-MOV-02-01
 **Observación:** una fecha antigua puede aparecer vacía porque solo se traen 100 registros (H-23, RNF-CAP-003).
+
+### RF-MOV-03 — Consultar el historial de un pallet y los pallets de su lote
+
+**Descripción:** el detalle de un pallet deberá mostrar su historial de movimientos y los demás pallets de su lote.
+**Objetivo relacionado:** OBJ-005 · **Actor principal:** todos (DPO-038)
+**Prioridad:** Must · **Estado:** Implementado (HU-08, pendiente de merge)
+**Entradas:** el pallet abierto desde la Vista de Cámara, Patio o Bodega 2.
+
+**Proceso:**
+1. `GET /api/pallets/{id}/trazabilidad` (API-035).
+2. El backend une los movimientos del pallet con sus registros de auditoría (ingreso en Patio, ediciones, eliminación) y los ordena del más reciente al más antiguo.
+3. Devuelve los pallets del mismo lote, sin los `ELIMINADO` (DPO-035).
+
+**Salidas:**
+- **Historial de movimientos** del pallet (DPO-036): descripción, fecha y hora, usuario y cantidad. Las ediciones muestran el valor anterior y el nuevo. Sin eventos: «Sin movimientos registrados.».
+- **Pallets del lote (N):** número, estado, posición y cantidad; el pallet abierto se marca como «este pallet». Desde la Vista de Cámara, tocar otro pallet del lote que esté en la cámara abre su detalle.
+
+**Errores posibles:** ERR-007, ERR-008, ERR-009, ERR-034, ERR-040 (con botón Reintentar)
+**Reglas de negocio relacionadas:** RN-022 · **Criterios de aceptación:** CA-RF-MOV-03-01 a 03
 
 ## 8.14 Auditoría e informes (AUD)
 
@@ -5027,6 +5086,30 @@ No existen aún. Siguen las convenciones de §24.1 y el estándar de §25.
 | Validación | Lista de códigos de permiso del catálogo. No se puede quitar al cargo Jefe de planta la administración de usuarios ni de permisos |
 | Errores | ERR-006, ERR-008, ERR-009 |
 
+### API-035 — Trazabilidad de un pallet
+
+| Atributo | Valor |
+|---|---|
+| Método y ruta | `GET /api/pallets/{id}/trazabilidad` |
+| Autenticación | Bearer JWT |
+| Permisos | Cuenta activa con el permiso `historial`, que tienen todos los cargos (DPO-038). Se verifica en el servidor |
+| Requisitos | RF-MOV-03 |
+| Validación | `id` entero positivo |
+| Lógica | Movimientos y auditoría del pallet, del más reciente al más antiguo. Pallets del mismo lote en `PATIO`, `EN_CAMARA`, `EN_CAMION`, `DESPACHADO`, `ENTREGADO` o `RESERVADO`, ordenados por id; nunca `ELIMINADO` (DPO-035) |
+| Errores | ERR-006 (403), ERR-007 (403), ERR-008 (400 «Pallet inválido.»), ERR-009 (404 «El pallet ya no existe.»), ERR-034 («No se pudo cargar el historial del pallet.») |
+
+**Response 200:**
+
+```json
+{ "success": true, "data": {
+  "movimientos": [
+    { "id": "105", "tipo": "Movimiento", "lote": "26-801", "estilo": "IPA", "fechaHora": "2026-12-02T14:10:00.000Z",
+      "descripcion": "Movimiento desde A5 · Nivel 1 hacia B5 · Nivel 2", "usuario": "Nombre Apellido", "cantidad": 16 }
+  ],
+  "palletsLote": [ { "id": "324", "estado": "En Cámara", "cantidad": 16, "posicion": "B5 · Nivel 2" } ]
+}, "timestamp": "..." }
+```
+
 ---
 
 # 25. ESTÁNDAR DE RESPUESTAS DE API
@@ -6640,6 +6723,12 @@ MAJOR.MINOR.PATCH
 | CA-RF-CAL-02-01 | El detalle de un pallet | Se escribe una nota y se pulsa **Guardar** | La nota aparece en el historial y se muestra "Nota registrada" | No |
 | CA-RF-MOV-01-01 | Un día con 1 ingreso, 1 despacho y 1 reorganización | Se consulta el historial de ese día | Aparecen los 3 tipos, con hora y usuario | No (falta el ingreso) |
 | CA-RF-MOV-02-01 | Hay movimientos en dos fechas | El Jefe elige una fecha y la pestaña Despachos | Ve solo los despachos de esa fecha y su resumen | Sí (dentro de los últimos 100) |
+| CA-RF-MOV-03-01 | Un pallet con ingreso, un movimiento y una edición | Cualquier cargo abre su detalle | Ve los 3 eventos con fecha y hora, usuario y cantidad, del más reciente al más antiguo; sin eventos ve «Sin movimientos registrados.» | Sí (QA HU-08, 07/12/2026) |
+| CA-RF-MOV-03-02 | Un lote con pallets en la cámara, uno despachado y uno eliminado | Se abre el detalle de uno de ellos | «Pallets del lote» lista los activos y el despachado con estado, posición y cantidad, marca «este pallet» y no muestra el eliminado | Sí, salvo el despachado: se verifica tras HU-09 |
+| CA-RF-MOV-03-03 | Dos pallets del lote en la cámara | Se toca el otro pallet en la lista | Se abre su detalle; un pallet fuera de la cámara no se puede abrir | Sí |
+| CA-RF-GD-04-01 | Los lotes 26-245 (2 pallets, uno apilado) y 26-2450 en la cámara | Se busca «26-245» | Solo se resaltan los 2 pallets de 26-245, el resto queda atenuado y el mensaje indica 2 pallets | Sí |
+| CA-RF-GD-04-02 | Varios lotes que contienen «24» | Se busca « 24 » | Se resaltan todos y el mensaje dice «N lotes con «24»» | Sí |
+| CA-RF-GD-04-03 | Un lote que solo está en Patio | Se busca ese lote y luego se pulsa Limpiar | «No hay pallets con «X» en esta cámara.»; Limpiar quita el resaltado y vacía el campo | Sí |
 | CA-RF-CFG-01-01 | Existe el envase "Barril 30L" | Se crea otro con el mismo nombre | Se rechaza con "Ya existe un registro con ese nombre." (409) | Sí |
 | CA-RF-CFG-01-02 | El Encargado de Calidad en Configuración | Cambia el máximo de Barril Euro de 16 a 14 | El ingreso de Barril Euro propone 14 y no permite más | No |
 | CA-RF-CFG-02-01 | — | El Jefe crea "Porter" con vida útil 120 y 72 horas | Aparece en la tabla con esos valores | Sí |
@@ -6647,7 +6736,7 @@ MAJOR.MINOR.PATCH
 | CA-RF-CFG-05-01 | El Jefe cambia el plazo fuera de frío de IPA de 24 a 36 h | Se consulta un IPA registrado en el patio hace 20 h | Muestra 16 h restantes (Óptimo) | No |
 | CA-RF-DSH-01-01 | Hay 2 pallets críticos | Se abre el Panel principal | El KPI de alertas críticas muestra 2 y ambos aparecen en "Lotes Para Despachar" | Sí |
 
-**Resumen:** 74 criterios. 31 se cumplen hoy, 5 se cumplen en parte, 37 no se cumplen y 1 está por verificar. La versión 0.1 tenía 61; las decisiones del PO agregaron 13 criterios y cambiaron el escenario o el resultado esperado de otros 15.
+**Resumen:** 80 criterios. 36 se cumplen hoy, 6 se cumplen en parte, 37 no se cumplen y 1 está por verificar. La versión 0.1 tenía 61; las decisiones del PO agregaron 13 criterios y cambiaron el escenario o el resultado esperado de otros 15.
 
 **Ejemplo en formato Gherkin extendido:**
 
@@ -6696,6 +6785,8 @@ La tabla resume los casos de prueba asociados a los requisitos. La columna **Aut
 | TC-025 | RF-ING-07 / CA-RF-ING-07-01, 02, CA-RF-FIFO-05-01 | Pallets en el patio, uno con el plazo vencido | 1) Ubicar con la sugerencia. 2) Ubicar dos a la vez en la misma torre. 3) Ubicar el del plazo vencido | 1) `EN_CAMARA` en el primer nivel libre. 2) Uno falla con una nueva sugerencia. 3) Se ubica y queda la marca de exceso | No |
 | TC-026 | RN-027, RN-028 / CA-RF-OPT-01-05, 06 | Kombucha y Petainer activos (Sprint 2) | Ubicar Kombucha; ubicar Petainer en A4 (torre de 4), en B4 y en C4; intentar apilar sobre un Petainer | Kombucha solo en D2; Petainer en N5 de A4, N4 de B4 y como máximo N2 en C4; nada sobre el Petainer | No |
 | TC-027 | RF-AUT-06, RF-USR-06 / CA-RF-AUT-06-01, CA-RF-USR-06-01 | Usuario recién creado | 1) Ingresar con la contraseña inicial. 2) Llamar a otra API. 3) Definir una contraseña válida. 4) El Jefe la restablece | 1) Pantalla de cambio. 2) ERR-045. 3) Acceso normal. 4) Vuelve a exigir el cambio | No |
+| TC-029 | RF-MOV-03 / CA-RF-MOV-03-01 a 03 | Lotes QA con pallets en la cámara, despachados y eliminados; una cuenta por cargo | Abrir el detalle con cada cargo, revisar el historial y los pallets del lote, y abrir otro pallet de la lista | Ver CA-RF-MOV-03-*. Detalle en la planilla de casos de prueba HU-08 (HU08-CP-01, 02, 04 a 10) | Parcial: `backend/tests/trazabilidad.test.ts` |
+| TC-030 | RF-GD-04 / CA-RF-GD-04-01 a 03 | Lotes con códigos parecidos en la cámara y uno solo en Patio | Buscar código completo, parcial, inexistente y vacío; limpiar | Ver CA-RF-GD-04-*. Detalle en HU08-CP-03, 11 a 13 | Parcial: `frontend/src/lib/busqueda-lote.test.ts` |
 | TC-028 | RF-ING-05, RF-ING-06 / CA-RF-ING-05-01, CA-RF-ING-06-01 | Sesión de Jefe y un ingreso erróneo en la cámara | 1) Editar la cantidad. 2) Anular sin motivo. 3) Anular con motivo | 1) Cambio con valores anterior y nuevo. 2) ERR-044. 3) `ANULADO`, posición liberada y movimiento con el motivo | No |
 
 **Ejemplo en el formato completo de la plantilla:**
@@ -6763,6 +6854,7 @@ Un requisito se considera terminado cuando:
 | OBJ-003 | RN-007, RN-010, RN-011, RN-023 | RF-CFG-01 a RF-CFG-05 | UC-019 | HU-8.1 | CA-RF-CFG-01-01, 01-02, 02-01, 03-01, 05-01 | TC-016 |
 | OBJ-001 | RN-006 | RF-INV-05, RF-MB-01, RF-MB-02 | UC-024 | — | CA-RF-MB-01-01, CA-RF-MB-02-01 | TC-017 |
 | OBJ-004 | — | RF-GD-03 | Todos | — | CA-RF-GD-03-01 | TC-022 |
+| OBJ-001, OBJ-005 | RN-022 | RF-GD-04, RF-MOV-03 | UC-010 | HU-08 (DPO-035 a DPO-038) | CA-RF-GD-04-01 a 03 · CA-RF-MOV-03-01 a 03 | TC-029, TC-030 |
 
 ---
 
