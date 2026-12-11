@@ -21,7 +21,9 @@
 >
 > **Versión 0.2.** El Product Owner respondió las ambigüedades del borrador el 29/09/2026. Sus decisiones (**DPO-xxx**, §0.5) definen el comportamiento esperado y prevalecen sobre las HU y el código cuando difieren.
 >
-> **Actualización 07/12/2026 (HU-08).** Se agregan RF-GD-04 y RF-MOV-03, API-035, sus criterios y casos de prueba, y las decisiones DPO-035 a DPO-038. Versión analizada: rama `hu-08-detalle-lote` (backend `75547f1`, frontend `4711cd3`).
+> **Actualización 07/12/2026 (HU-08).** Se agregan RF-GD-04 y RF-MOV-03, API-035, sus criterios y casos de prueba, y las decisiones DPO-035 a DPO-038. Versión validada: `main` (backend `86442cd`, frontend `2c33e12`), con HU-09 ya integrada.
+>
+> **Actualización 10/12/2026 (HU-09).** RF-ING-05 y RF-ING-06 pasan a implementados: editar un pallet o un lote del Patio y darlo de baja con el estado `ELIMINADO` (reemplaza a `ANULADO`). Se actualizan RN-031, API-031 y API-032, TX-007, los estados del pallet, los criterios, TC-028 y la trazabilidad, y se agregan las decisiones DPO-039 a DPO-044. Versión analizada: `codex/hu-09-gestion-de-ingresos-del-patio` (backend `d737eef`, frontend `a3976f4`).
 
 **Estados de requisito usados en este documento**
 
@@ -198,7 +200,7 @@ Cuando una decisión contradice una HU o el código, **prevalece la decisión**.
 | ID | Decisión | Resuelve |
 |---|---|---|
 | DPO-006 | Un lote puede repartirse en **varios pallets**. Al ingresar se elige un lote existente o se crea uno nuevo | PA-020 |
-| DPO-007 | El código de lote se escribe a mano o viene de Gestión Cervecera. Formato **`AA-NNN`**: AA son los dos últimos dígitos del año de producción y NNN el número de cocción o producción (por ejemplo, `26-001`) | H-17 |
+| DPO-007 | El código de lote se escribe a mano o viene de Gestión Cervecera. Formato **`AA-NNN`**: AA son los dos últimos dígitos del año de producción y NNN el número de cocción o producción (por ejemplo, `26-001`). El año lo escribe el usuario (p. ej. un lote envasado en diciembre e ingresado en enero); solo se exige el formato (PO, 11-12-2026) | H-17 |
 | DPO-008 | Las latas se cuentan en **cajas**; los barriles, en **barriles**, y los petainers, por unidad | PA-013 |
 | DPO-009 | La cantidad máxima por pallet depende del **envase**, no del estilo (sea cerveza o Kombucha): **72 cajas** de latas, **16 barriles Euro**, **15 barriles Slim** y **9 petainers**. El formulario propone el máximo (pallet completo) y el operario lo baja si el pallet viene incompleto. Los valores son configurables | — |
 | DPO-010 | **Configuración manda**: estilos, envases, plazos, umbrales de alerta y cantidades se leen de Configuración, no del código | H-07 |
@@ -255,6 +257,17 @@ Cuando una decisión contradice una HU o el código, **prevalece la decisión**.
 | DPO-036 | El historial de movimientos es **por pallet**, no por lote | RF-MOV-03 |
 | DPO-037 | La búsqueda de lote existe **solo en la Vista de Cámara**. Patio y Bodega 2 se filtran en Inventario (HU-07) | RF-GD-04 |
 | DPO-038 | El historial del pallet y los pallets del lote son visibles para **todos los cargos** | RF-MOV-03 |
+
+**Gestión de ingresos del Patio (HU-09, 07/12/2026 al 10/12/2026)**
+
+| ID | Decisión | Resuelve |
+|---|---|---|
+| DPO-039 | Eliminar un ingreso es una **baja lógica** con el estado `ELIMINADO` (no `ANULADO`): el pallet no se borra, deja de verse en el inventario y es un estado final. No exige motivo, solo confirmación | RF-ING-06 |
+| DPO-040 | Ingresar lo pueden hacer **todos los cargos**. Editar y eliminar solo el **Encargado de calidad** (antes, Calidad) y el **Jefe de planta**. Los demás reciben 403 | RF-ING-01, RF-ING-05, RF-ING-06 |
+| DPO-041 | El máximo de elementos por pallet **depende del envase**, se guarda en la base y lo edita el Jefe de planta. Valores iniciales: Caja Latas 72, Barril Euro 16, Barril Slim 14 y Petainer 9 (corregido de 72 a 9 el 09/12/2026). Reemplaza al límite fijo de 60 | RF-ING-01, RF-ING-05 |
+| DPO-042 | La nota de calidad del ingreso admite hasta **1000 caracteres** | RF-ING-01, RF-ING-05 |
+| DPO-043 | Se edita **un pallet** o **todo el lote**. La cerveza solo se cambia con la edición del lote. La fecha de envasado no puede ser futura | RF-ING-05 |
+| DPO-044 | La edición concurrente no pisa los cambios de otra persona: se bloquea por versión en la base (pallet y nota) y se avisa del conflicto | RF-ING-05 |
 
 **Criterios del análisis que no requirieron consulta** (corrigen fallas sin alternativas razonables):
 - El selector de perfil del menú lateral se elimina: el rol lo define el servidor (H-10).
@@ -707,7 +720,7 @@ Los permisos "actuales" se refieren al código analizado. Los "esperados" son la
 | P-05 | Reorganización de la cámara | RF-CAM-01 | Implementado solo para el Jefe; debe abrirse a todos los cargos (DPO-016) |
 | P-06 | Control de calidad (notas) | RF-CAL-01, RF-CAL-02, RF-CAL-03 | Parcial |
 | P-07 | Administración de usuarios, permisos y configuración | RF-USR-*, RF-CFG-* | Implementado / Parcial |
-| P-11 | Corrección y anulación de ingresos | RF-ING-05, RF-ING-06 | Propuesto (DPO-022) |
+| P-11 | Corrección y anulación de ingresos | RF-ING-05, RF-ING-06 | Implementado en Patio (HU-09, DPO-039 a DPO-044) |
 | P-08 | Consulta de inventario por ubicación | RF-INV-04, RF-INV-05 | Implementado |
 | P-09 | Conteo físico, conciliación y sincronización con el ERP | RF-INV-01…03, RF-INT-01, RF-INT-02 | Propuesto |
 | P-10 | Auditoría e informes | RF-AUD-01…03 | Parcial / Propuesto |
@@ -748,7 +761,7 @@ flowchart TD
 | Pallet ingresado | Hoy: se registra un pallet nuevo directo en la cámara. Esperado: queda en el patio (DPO-005) | Hoy se crean `lote`, `pallet` y `pallet_posicion`, sin `movimiento` (H-05). Esperado: se crea o reutiliza el `lote` (DPO-006), el pallet queda `PATIO` y se registra el `movimiento` de ingreso |
 | Pallet ubicado en la cámara (esperado) | Un usuario pasa el pallet del patio a una posición | El pallet pasa a `EN_CAMARA`, se crea `pallet_posicion` en el primer nivel libre y se registra el `movimiento`. Se detiene el plazo fuera de frío |
 | Plazo fuera de frío superado (esperado) | Un pallet sigue en el patio al cumplirse su plazo | Se registra el exceso en el pallet de forma permanente; el pallet sigue su flujo (DPO-003) |
-| Ingreso editado o anulado (esperado) | Un usuario autorizado corrige o anula un ingreso | Se actualiza el pallet o se marca `ANULADO`, con motivo, y se registra el `movimiento` (DPO-022) |
+| Ingreso editado o eliminado | Un usuario autorizado corrige o elimina un pallet de Patio | Se actualiza el pallet (auditoría `EDITAR`) o se marca `ELIMINADO` y se registra el `movimiento` y la auditoría `ELIMINAR` (DPO-039) |
 | Pallet reubicado | Se guarda una reorganización | Se actualiza `pallet_posicion` y se crea un `movimiento` por cada pallet que cambió de lugar |
 | Pallet despachado | Se registra la salida con destino | El estado pasa a `EN_CAMION`, se libera la posición, se compacta la torre y se registra el `movimiento` |
 | Despacho fuera de orden | Se confirma un despacho habiendo pallets del mismo estilo que vencen antes | Hoy solo hay advertencia en pantalla y la decisión no se registra (H-28). Esperado: motivo obligatorio, guardado con el movimiento (DPO-024) |
@@ -1123,18 +1136,18 @@ En empate, gana la primera posición recorrida.
 **Implementación:** no implementada: hoy basta con confirmar (H-28).
 **Excepciones:** ninguna.
 
-## RN-031 — Edición y anulación de ingresos
+## RN-031 — Edición y eliminación de ingresos
 
-**Descripción:** un ingreso se puede editar (lote, cantidad, envase y fecha de envasado) o anular por error de registro (DPO-022):
-- la edición guarda en el historial los valores anteriores y los nuevos;
-- la anulación exige un motivo y es lógica: el pallet pasa a `ANULADO`, libera su posición si la tenía y no se borra;
-- cada acción tiene un permiso propio, asignado por defecto solo al Jefe.
+**Descripción:** un ingreso de Patio se puede editar (envase, cantidad, fecha de envasado y notas) o eliminar por error de registro (DPO-039 a DPO-044):
+- la edición guarda en la auditoría los valores anteriores y los nuevos;
+- la eliminación es lógica: el pallet pasa a `ELIMINADO`, libera su posición y no se borra; solo exige confirmación;
+- editar y eliminar los pueden hacer solo el Encargado de calidad y el Jefe de planta; ingresar, todos los cargos.
 
 **Justificación:** corregir errores sin perder la trazabilidad.
 **Origen:** HU-3.2 y HU-3.3; PO (DPO-022).
 **Aplica a:** RF-ING-05, RF-ING-06.
-**Implementación:** no implementada: "Editar" y "Eliminar" de la lista de ingresos no hacen nada (H-04).
-**Excepciones (propuesta):** no se anula un pallet ya despachado.
+**Implementación:** implementada en HU-09 desde Patio (`pallet-edit.service.ts`, `pallet-patio.service.ts`). Los botones de la Lista de Ingresos siguen sin acción (H-04).
+**Excepciones:** solo se elimina un pallet que está en Patio.
 
 ## RN-032 — Ingreso por el patio
 
@@ -1177,8 +1190,8 @@ En empate, gana la primera posición recorrida.
 | RF-ING-02 | Funcional | Registrar varios pallets de un lote en una operación | Should | Propuesto | Full-stack | HU-2.2 · CU-03 · DPO-006 |
 | RF-ING-03 | Funcional | Adjuntar fotos al pallet | Could | Parcial | Full-stack | CU-03 · DPO-026 (Sprint 2 o después) |
 | RF-ING-04 | Funcional | Consultar la lista de ingresos | Must | Implementado | Full-stack | HU-3.1 · CU-06 |
-| RF-ING-05 | Funcional | Editar un ingreso | Should | Propuesto | Full-stack | HU-3.2 · CU-06 · DPO-022 |
-| RF-ING-06 | Funcional | Anular un ingreso registrado por error, con motivo | Should | Propuesto | Full-stack | HU-3.3 · CU-06 · DPO-022 |
+| RF-ING-05 | Funcional | Editar un ingreso | Should | Implementado (HU-09) | Full-stack | HU-3.2 · HU-09 · CU-06 · DPO-043, DPO-044 |
+| RF-ING-06 | Funcional | Eliminar (baja lógica) un ingreso de Patio | Should | Implementado (HU-09) | Full-stack | HU-3.3 · HU-09 · CU-06 · DPO-039, DPO-040 |
 | RF-ING-07 | Funcional | Ubicar en la cámara un pallet del patio | Must | Propuesto | Full-stack | HU-3.1 · US-04 · DPO-005 |
 | RF-OPT-01 | Funcional | Sugerir la ubicación óptima al ubicar en la cámara | Must | Parcial | Javier M., Francisco H. | HU-2.3 · CU-04 · Gantt · DPO-015 |
 | RF-OPT-02 | Funcional | Rechazar la sugerencia y elegir otra ubicación, con justificación | Should | Parcial | Javier M., Francisco H. | HU-7.2 · Gantt |
@@ -1613,7 +1626,7 @@ En empate, gana la primera posición recorrida.
 | Campo | Tipo | Obligatorio | Validación |
 |---|---|---|---|
 | Estilo | Lista de los estilos activos en Configuración | Sí | VAL-012. Hoy la lista es fija: Lager, IPA, Ámbar y Stout (H-07) |
-| Código de lote | Texto `AA-NNN` | Sí | VAL-010: formato `^\d{2}-\d{3}$` (año de producción y número de cocción, DPO-007). Si el lote existe, el pallet se agrega a él (RN-012); si no, se crea. Se escribe a mano o viene de Gestión Cervecera |
+| Código de lote | Texto `AA-NNN` | Sí | VAL-010: formato `^\d{2}-\d{3}$` con NNN de 001 a 999; el año AA lo escribe el usuario (año de producción y número de cocción, DPO-007). Si el lote existe, el pallet se agrega a él (RN-012); si no, se crea. Se escribe a mano o viene de Gestión Cervecera |
 | Fecha de envasado | Fecha (sin hora) | Sí | VAL-023: no futura. Se escribe a mano o viene de Gestión Cervecera (DPO-004). Si el lote ya existe, se toma la del lote |
 | Envase | Lista de los envases activos: Caja de latas, Barril Euro, Barril Slim, Petainer | Sí | VAL-012. Hoy la interfaz solo ofrece Lata y Barril |
 | Cantidad | Entero, con botones − y + | Sí | VAL-011: de 1 al máximo del envase (72 cajas, 16 Euro, 15 Slim, 9 Petainer). Por defecto, el máximo (DPO-009) |
@@ -1697,27 +1710,40 @@ En empate, gana la primera posición recorrida.
 
 ### RF-ING-05 — Editar un ingreso
 
-**Descripción:** el sistema deberá permitir corregir el lote, la cantidad, el envase y la fecha de envasado de un ingreso, y registrar el valor anterior y el nuevo (DPO-022).
-**Prioridad:** Should · **Estado:** Propuesto (el botón "Editar" existe, sin acción, H-04) · **Origen:** HU-3.2
-**Reglas:**
-- Tiene un permiso propio; por defecto solo lo tiene el Jefe (RN-016).
-- Si el pallet está en la cámara y se cambia el envase, hay que volver a validar la zona y el apilado.
-- Cada cambio queda en el historial y en la auditoría (RN-031, RF-AUD-01).
+**Descripción:** el sistema deberá permitir corregir un pallet del Patio, o todos los pallets activos de su lote, y registrar el valor anterior y el nuevo.
+**Actor principal:** Encargado de calidad y Jefe de planta (DPO-040) · **Prioridad:** Should · **Estado:** Implementado (HU-09)
 
-**API propuesta:** API-031 · **Criterios de aceptación:** CA-RF-ING-05-01
+**Entradas:**
 
-### RF-ING-06 — Anular un ingreso registrado por error, con motivo
+| Campo | Tipo | Obligatorio | Validación |
+|---|---|---|---|
+| Alcance | `pallet` o `lote` | Sí | La cerveza solo se cambia con `lote` (DPO-043) |
+| Envase | Lista de envases activos | Sí | En la cámara, debe corresponder a la zona y respetar el apilado |
+| Cantidad | Entero | Sí | De 1 al máximo del envase elegido (DPO-041): «La cantidad debe estar entre 1 y N para (envase).» |
+| Fecha de envasado | Fecha | Sí | No futura ni vacía: «La fecha de envase no puede ser futura.» o «La fecha de envase no es válida.» |
+| Notas existentes | Texto por nota | No | De 1 a 1000 caracteres; no se agregan notas nuevas desde Editar (DPO-042) |
 
-**Descripción:** el sistema deberá permitir anular un ingreso erróneo, con confirmación y motivo obligatorio, conservando la trazabilidad (DPO-022).
-**Prioridad:** Should · **Estado:** Propuesto (el botón "Eliminar" existe, sin acción, H-04) · **Origen:** HU-3.3
+**Proceso:**
+1. `GET /api/pallets/{id}/edicion` entrega el pallet, los envases con su máximo, el lote y las notas, con las firmas `revision` y `revisionLote` (API-031).
+2. `PUT /api/pallets/{id}/datos` guarda en una transacción serializable. Cada fila lleva una columna `version`: si otra edición la subió, no se actualiza nada (DPO-044).
+3. Se conservan el ID del pallet, el lote, la ubicación, el estado y la fecha de ingreso. Si cambia la cerveza o la fecha, se recalcula el vencimiento.
+4. La auditoría `EDITAR` guarda el lote, el alcance, los pallets afectados y cada cambio con su valor anterior y el nuevo.
+
+**Salidas:** aviso de guardado y tabla actualizada. **Errores posibles:** ERR-006 (403), ERR-009 (404), ERR-027 (409, pallet no disponible o cambiado por otra persona), ERR-039 (cantidad fuera del máximo del envase)
+**Reglas de negocio relacionadas:** RN-016, RN-031 · **Criterios de aceptación:** CA-RF-ING-05-01 a 04
+
+### RF-ING-06 — Eliminar (baja lógica) un ingreso de Patio
+
+**Descripción:** el sistema deberá permitir eliminar un pallet de Patio sin borrarlo, para no perder la trazabilidad (DPO-039).
+**Actor principal:** Encargado de calidad y Jefe de planta (DPO-040) · **Prioridad:** Should · **Estado:** Implementado (HU-09)
 **Alcance:**
-- Anulación lógica: el pallet pasa a `ANULADO`; no se borra.
-- Si estaba en la cámara, su posición se libera y la torre se compacta (RN-014).
-- Tiene un permiso propio; por defecto solo lo tiene el Jefe (RN-016).
-- Queda un movimiento de anulación con el motivo (RN-022, RN-031).
-- No se anula un pallet ya despachado (propuesta).
+- Baja lógica: el pallet pasa a `ELIMINADO` y no se borra. Es un estado final: no se puede restaurar.
+- Solo un pallet en Patio (`Solo se pueden eliminar pallets disponibles en Patio.`, 409).
+- Confirmación obligatoria; no exige motivo. Cancelar no cambia nada.
+- En una transacción: auditoría `ELIMINAR`, movimiento con destino `Eliminado de Patio`, estado `ELIMINADO` y liberación de la posición. Se conservan el pallet, su lote, sus notas, sus alertas y sus movimientos anteriores.
+- La baja aparece una sola vez como Eliminación (no como despacho). El pallet no aparece en el inventario, en la edición de lote ni en «Pallets del lote» (DPO-035).
 
-**API propuesta:** API-032 · **Criterios de aceptación:** CA-RF-ING-06-01
+**API:** API-032 · **Criterios de aceptación:** CA-RF-ING-06-01 a 03
 
 ### RF-ING-07 — Ubicar en la cámara un pallet del patio
 
@@ -2924,10 +2950,10 @@ RN-025
 1. Pulsa **Editar**, corrige el lote, la cantidad, el envase o la fecha de envasado y guarda (RF-ING-05).
 2. El sistema registra en el historial los valores anteriores y los nuevos.
 
-### Flujo alternativo B — Anular un ingreso
+### Flujo alternativo B — Eliminar un ingreso de Patio
 
-1. Pulsa **Anular**, indica el motivo y confirma (RF-ING-06).
-2. El pallet pasa a `ANULADO`; si estaba en la cámara, libera su posición.
+1. Pulsa **Eliminar** en la fila del pallet y confirma (RF-ING-06).
+2. El pallet pasa a `ELIMINADO`, libera su posición y se conservan su lote, sus notas y su historial.
 
 **Situación actual:** la lista muestra solo la cámara, con la prioridad por días al vencimiento (H-08), y los botones **Editar** y **Eliminar** no hacen nada (H-04).
 
@@ -4130,7 +4156,8 @@ El diagrama de §17.1 refleja el esquema vigente. Las decisiones de §0.5 requie
 | Tabla | Cambio | Motivo |
 |---|---|---|
 | `pallet` | Nuevos campos: `fecha_registro_patio` DATETIME, `fecha_entrada_camara` DATETIME, `plazo_frio_excedido_en` DATETIME NULL, `horas_fuera_de_frio` DECIMAL NULL, `motivo_anulacion` VARCHAR(300) NULL | DPO-001, DPO-003, DPO-022 |
-| `pallet` (enum `estado`) | Agregar `ANULADO`. Dejar de usar `DESPACHADO`, `ENTREGADO` y `RESERVADO` | DPO-022, DPO-025 |
+| `pallet` (enum `estado`) | Agregar `ELIMINADO` (HU-09, en lugar de `ANULADO`; comando `db:estado-eliminado`). Dejar de usar `DESPACHADO`, `ENTREGADO` y `RESERVADO` | DPO-039, DPO-025 |
+| `pallet`, `nota_calidad` | Columna `version` INT para el bloqueo de la edición concurrente (HU-09; comando `db:limites-envase`) | DPO-044 |
 | `tipo_envase` | Nuevos campos: `unidad` (cajas, barriles o petainers) y `cantidad_maxima` INT | DPO-008, DPO-009 |
 | `parametro` | Umbrales de las alertas Fuera de frío (6 y 12 h) y Vencimiento (7 y 14 días) | DPO-002 |
 | `movimiento` | Nuevo campo `motivo` VARCHAR(300) NULL y un tipo explícito (`INGRESO`, `UBICACION`, `REUBICACION`, `DESPACHO`, `EDICION`, `ANULACION`) en vez de deducirlo | DPO-022, DPO-024 |
@@ -4197,7 +4224,7 @@ Datos de negocio tal como se capturan y exponen (en la interfaz y en la API).
 
 | Entidad | Estados | Estado de implementación |
 |---|---|---|
-| Pallet | `PATIO`, `EN_CAMARA`, `EN_CAMION`, `ANULADO` (propuesto). `DESPACHADO`, `ENTREGADO` y `RESERVADO` existen en la BD, pero no se usarán (DPO-025) | Hoy solo se usan `EN_CAMARA` y `EN_CAMION` |
+| Pallet | `PATIO`, `EN_CAMARA`, `EN_CAMION`, `ELIMINADO` (HU-09). `DESPACHADO`, `ENTREGADO` y `RESERVADO` existen en la BD, pero no se usarán (DPO-025) | Hoy solo se usan `EN_CAMARA` y `EN_CAMION` |
 | Usuario | Activo, Inactivo | Implementado |
 | Registro de catálogo o regla | Activo, Inactivo | Implementado |
 | Alerta | `PENDIENTE`, `REVISADA`, `RESUELTA` | Definido en la BD, sin uso |
@@ -4212,7 +4239,7 @@ Datos de negocio tal como se capturan y exponen (en la interfaz y en la API).
 | `PATIO` | Se cumple el plazo fuera de frío | `PATIO` (con la marca de exceso, RN-029) | Propuesto |
 | `EN_CAMARA` | Reorganizar (RF-CAM-01) | `EN_CAMARA` (cambia de posición) | Implementado |
 | `EN_CAMARA` | Despachar (RF-DES-01) | `EN_CAMION` (estado final) | Implementado |
-| `PATIO` o `EN_CAMARA` | Anular el ingreso (RF-ING-06) | `ANULADO` | Propuesto (DPO-022) |
+| `PATIO` | Eliminar el ingreso (RF-ING-06) | `ELIMINADO` (estado final, sin posición) | Implementado (HU-09, DPO-039) |
 | `EN_CAMARA` → `RESERVADO` → `EN_CAMION` → `DESPACHADO` → `ENTREGADO` | Reservar, confirmar salida y entrega | — | Descartado (DPO-025) |
 
 ## 19.3 Reglas de transición
@@ -4220,7 +4247,7 @@ Datos de negocio tal como se capturan y exponen (en la interfaz y en la API).
 - Solo un pallet `EN_CAMARA` puede despacharse o reubicarse. En cualquier otro caso, el sistema responde con ERR-027.
 - Solo un pallet `PATIO` puede ubicarse en la cámara (ERR-043).
 - Solo un pallet `EN_CAMARA` ocupa una posición.
-- Un pallet `EN_CAMION` o `ANULADO` no cambia más de estado.
+- Un pallet `EN_CAMION` o `ELIMINADO` no cambia más de estado.
 - Despachar libera la posición (se elimina `pallet_posicion`) y compacta la torre (RN-014).
 - Ninguna transición elimina el pallet: el historial se conserva (RN-022).
 - Un usuario no puede desactivarse a sí mismo, y no se puede desactivar al último Jefe activo (RN-017).
@@ -4237,10 +4264,9 @@ stateDiagram-v2
     PATIO --> EN_CAMARA : Ubicar en cámara
     EN_CAMARA --> EN_CAMARA : Reorganizar (cambia posición)
     EN_CAMARA --> EN_CAMION : Despachar con destino
-    PATIO --> ANULADO : Anular con motivo
-    EN_CAMARA --> ANULADO : Anular con motivo
+    PATIO --> ELIMINADO : Eliminar (baja lógica)
     EN_CAMION --> [*]
-    ANULADO --> [*]
+    ELIMINADO --> [*]
 ```
 
 **Usuario**
@@ -5048,23 +5074,24 @@ No existen aún. Siguen las convenciones de §24.1 y el estándar de §25.
 
 | Atributo | Valor |
 |---|---|
-| Método y ruta | `PATCH /api/pallets/{id}/ingreso` |
-| Autenticación | Bearer JWT, con el permiso Editar ingresos (por defecto, el Jefe, DPO-022) |
-| Requisitos | RF-ING-05, RF-CAM-03 |
-| Validación | Los campos editables (`codigoLote`, `cantidad`, `envase`, `fechaEnvasado`) con VAL-010, VAL-011, VAL-012 y VAL-023. Si el pallet está en la cámara y cambia el envase, se vuelven a validar la zona y el apilado |
-| Transacción | Actualiza el pallet (y el lote, si corresponde) y registra un `movimiento` de edición con los valores anteriores y nuevos |
-| Errores | ERR-006, ERR-009, ERR-027, ERR-039, ERR-041, ERR-042 |
+| Método y ruta | `GET /api/pallets/{id}/edicion` y `PUT /api/pallets/{id}/datos` |
+| Autenticación | Bearer JWT. Solo Encargado de calidad y Jefe de planta (DPO-040); los demás reciben 403 «Tu cargo no tiene permiso para editar pallets.» |
+| Requisitos | RF-ING-05 |
+| Validación (PUT) | `alcance` (`pallet` o `lote`), `idCerveza`, `idEnvase`, `cantidad` (1 al máximo del envase), `fechaEnvasado` (no futura), `nota` y `notas` (1 a 1000 caracteres), y las firmas `revision` y `revisionLote`. La cerveza solo cambia con `alcance: lote` |
+| Transacción | Serializable. Actualiza el pallet o los pallets activos del lote con control de `version` y registra la auditoría `EDITAR` con los valores anteriores y nuevos |
+| Errores | 400 con el mensaje del campo; 403; 404 «El pallet no existe.»; 409 «Solo puedes editar pallets disponibles en Cámara, Patio o Bodega 2.» o «El pallet cambió mientras lo editabas. Cierra y vuelve a abrir la edición…» (ERR-006, ERR-009, ERR-027, ERR-039) |
 
-### API-032 — Anular un ingreso
+### API-032 — Eliminar un ingreso de Patio
 
 | Atributo | Valor |
 |---|---|
-| Método y ruta | `POST /api/pallets/{id}/anular` |
-| Autenticación | Bearer JWT, con el permiso Anular ingresos (por defecto, el Jefe, DPO-022) |
+| Método y ruta | `DELETE /api/pallets/{id}/patio` |
+| Autenticación | Bearer JWT. Solo Encargado de calidad y Jefe de planta (DPO-040) |
 | Requisitos | RF-ING-06 |
-| Validación | `motivo` de 1 a 300 caracteres (VAL-024). El pallet está `PATIO` o `EN_CAMARA` (no despachado) |
-| Transacción | Serializable. Pasa el pallet a `ANULADO`, guarda el motivo, libera su posición y compacta la torre si estaba en la cámara, y crea el `movimiento` de anulación |
-| Errores | ERR-006, ERR-009, ERR-027, ERR-044 |
+| Validación | `id` entero positivo. El pallet está en Patio |
+| Transacción | Serializable. Registra la auditoría `ELIMINAR`, pasa el pallet a `ELIMINADO`, crea el `movimiento` con destino `Eliminado de Patio` y libera su posición. No exige motivo |
+| Respuesta 200 | `{ "eliminado": true, "estado": "ELIMINADO" }` |
+| Errores | 400 «Pallet inválido.», 403, 404 «El pallet ya no existe.», 409 «Solo se pueden eliminar pallets disponibles en Patio.» o cambio concurrente (ERR-006, ERR-009, ERR-027) |
 
 ### API-033 — Restablecer la contraseña de un usuario
 
@@ -5463,7 +5490,7 @@ Si falla cualquier paso de una transacción, Prisma revierte todos los anteriore
 | TX-004 | Nota o movimiento individual (API-016) | Igual que TX-003 con un solo movimiento, más la creación de la `nota_calidad` | SERIALIZABLE | Implementado (sin interfaz) |
 | TX-005 | Editar usuario o cambiar su estado (API-007, API-008) | 1) Leer el usuario actual. 2) Aplicar la regla del último Jefe. 3) Validar el cargo y el RUT. 4) Actualizar | SERIALIZABLE, con hasta 3 reintentos si hay conflicto (P2034) | Implementado |
 | TX-006 | Ubicar un pallet del patio (API-030) | 1) Verificar que el pallet esté `PATIO`. 2) Validar la posición y calcular el primer nivel libre. 3) Crear `pallet_posicion`. 4) Pasar a `EN_CAMARA` y guardar la fecha de entrada. 5) Registrar el exceso del plazo, si lo hubo. 6) Crear el `movimiento` | SERIALIZABLE, tiempo máximo de 15 s | Propuesto |
-| TX-007 | Anular un ingreso (API-032) | 1) Verificar el estado. 2) Pasar a `ANULADO` con el motivo. 3) Si estaba en la cámara, liberar la posición y compactar la torre. 4) Crear los movimientos | SERIALIZABLE | Propuesto |
+| TX-007 | Eliminar un ingreso de Patio (API-032) | 1) Verificar el permiso y que esté en Patio. 2) Registrar la auditoría `ELIMINAR`. 3) Pasar a `ELIMINADO`. 4) Crear el movimiento `Eliminado de Patio`. 5) Liberar la posición | SERIALIZABLE | Implementado (HU-09) |
 | TX-006 | Crear usuario (API-005) | Validar el cargo → verificar que el RUT no exista → crear | **Sin transacción**: dos altas simultáneas con el mismo RUT podrían pasar la verificación | Parcial. Se recomienda UNIQUE en `usuario.rut` (DT-009) |
 | TX-007 | Guardar configuración (API-021 a 028) | Una sola sentencia (`create`, `update` o `upsert`) | Atómica por sentencia | Implementado |
 
@@ -6687,8 +6714,13 @@ MAJOR.MINOR.PATCH
 | CA-RF-ING-02-01 | Tres pallets del mismo lote | Se indica cantidad 3 y se confirma | Se crean 3 pallets en el patio, del mismo lote, o ninguno si alguno falla | No |
 | CA-RF-ING-03-01 | Un ingreso con 2 fotos (Sprint 2 o después, DPO-026) | Se confirma | Las fotos se ven en el detalle del pallet | No |
 | CA-RF-ING-04-01 | Hay 7 pallets en cámara | El Jefe abre Lista de Ingresos | Ve 6 en la primera página y 1 en la segunda, del más reciente al más antiguo | Sí |
-| CA-RF-ING-05-01 | Un ingreso con una cantidad errónea | El Jefe edita la cantidad y guarda | El valor cambia y queda auditado, con el valor anterior y el nuevo | No |
-| CA-RF-ING-06-01 | Un ingreso creado por error | El Jefe lo anula indicando el motivo | Queda `ANULADO`, desaparece del inventario, libera su posición y el historial muestra la anulación con el motivo | No |
+| CA-RF-ING-05-01 | Un pallet de Patio con una cantidad errónea | Un Encargado de calidad o el Jefe de planta edita «Solo este pallet» y guarda | Solo cambia ese pallet; se conservan ID, lote, ubicación, estado y fecha de ingreso; el cambio queda auditado con el valor anterior y el nuevo | Sí (QA HU-09, 10/12/2026) |
+| CA-RF-ING-05-02 | Un lote de 3 pallets con la cerveza equivocada | Se edita «Todo el lote» y se cambia la cerveza | Los 3 pallets activos quedan con los mismos valores y la cerveza nueva; en «Solo este pallet» no se puede cambiar la cerveza | Sí (QA HU-09) |
+| CA-RF-ING-05-03 | Una cantidad de 73 en Caja Latas, de 10 en Petainer, de 0, una fecha de envasado de mañana y una nota de 1001 caracteres | Se intenta guardar cada una | Se rechaza con el mensaje del campo y el pallet no cambia | Sí (QA HU-09, 10/12/2026) |
+| CA-RF-ING-05-04 | Dos sesiones editan el mismo pallet | La segunda guarda después de la primera | Recibe «El pallet cambió mientras lo editabas…» y no pisa el cambio | Sí (QA HU-09) |
+| CA-RF-ING-06-01 | Un pallet creado por error en Patio | Un Encargado de calidad o el Jefe de planta lo elimina y confirma | Queda `ELIMINADO`, no aparece en Patio, Inventario ni en la edición de lote, y conserva su nota y su historial | Sí (QA HU-09, 10/12/2026) |
+| CA-RF-ING-06-02 | El mismo pallet | Se pulsa Cancelar en la confirmación | No cambia nada y no se crean movimientos | Sí (QA HU-09) |
+| CA-RF-ING-06-03 | Un pallet eliminado | Se abre Ingresos y Despachos | La baja aparece una sola vez como Eliminación y no cuenta como despacho | Sí (QA HU-09, 10/12/2026) |
 | CA-RF-ING-07-01 | Un pallet en el patio y una posición sugerida | Un Ayudante confirma la ubicación | El pallet queda `EN_CAMARA` en el primer nivel libre de la torre, con su movimiento, y se detiene su plazo fuera de frío | No |
 | CA-RF-ING-07-02 | Dos usuarios ubican pallets en la misma torre al mismo tiempo | Ambos confirman | Uno se guarda; el otro recibe un error y una nueva sugerencia, sin que queden dos pallets en el mismo nivel | No |
 | CA-RF-OPT-01-01 | Envase Lata | Se calcula la sugerencia | La posición está en la zona Latas o en D2 o D3, en el nivel 1 de una celda vacía | Sí |
@@ -6787,7 +6819,7 @@ La tabla resume los casos de prueba asociados a los requisitos. La columna **Aut
 | TC-027 | RF-AUT-06, RF-USR-06 / CA-RF-AUT-06-01, CA-RF-USR-06-01 | Usuario recién creado | 1) Ingresar con la contraseña inicial. 2) Llamar a otra API. 3) Definir una contraseña válida. 4) El Jefe la restablece | 1) Pantalla de cambio. 2) ERR-045. 3) Acceso normal. 4) Vuelve a exigir el cambio | No |
 | TC-029 | RF-MOV-03 / CA-RF-MOV-03-01 a 03 | Lotes QA con pallets en la cámara, despachados y eliminados; una cuenta por cargo | Abrir el detalle con cada cargo, revisar el historial y los pallets del lote, y abrir otro pallet de la lista | Ver CA-RF-MOV-03-*. Detalle en la planilla de casos de prueba HU-08 (HU08-CP-01, 02, 04 a 10) | Parcial: `backend/tests/trazabilidad.test.ts` |
 | TC-030 | RF-GD-04 / CA-RF-GD-04-01 a 03 | Lotes con códigos parecidos en la cámara y uno solo en Patio | Buscar código completo, parcial, inexistente y vacío; limpiar | Ver CA-RF-GD-04-*. Detalle en HU08-CP-03, 11 a 13 | Parcial: `frontend/src/lib/busqueda-lote.test.ts` |
-| TC-028 | RF-ING-05, RF-ING-06 / CA-RF-ING-05-01, CA-RF-ING-06-01 | Sesión de Jefe y un ingreso erróneo en la cámara | 1) Editar la cantidad. 2) Anular sin motivo. 3) Anular con motivo | 1) Cambio con valores anterior y nuevo. 2) ERR-044. 3) `ANULADO`, posición liberada y movimiento con el motivo | No |
+| TC-028 | RF-ING-05, RF-ING-06 / CA-RF-ING-05-01 a 04, CA-RF-ING-06-01 a 03 | Un Jefe de planta, un Encargado de calidad, un Operario/Ayudante y un Personal de reparto; pallets QA en Patio | 1) Editar la cantidad y la fecha con valores válidos e inválidos. 2) Editar el lote completo. 3) Editar en dos sesiones. 4) Eliminar y cancelar. 5) Entrar con cada cargo | 1) Se guarda o se rechaza con el mensaje del campo. 2) Todos los pallets activos del lote cambian. 3) Conflicto en la segunda sesión. 4) `ELIMINADO` con historial conservado. 5) Solo Encargado de calidad y Jefe de planta ven Editar y Eliminar; los demás reciben 403. Detalle en la planilla HU-09 (HU09-CP-01 a 16) | Parcial: `backend/tests/pallet-edit*.test.ts`, `pallet-patio*.test.ts` y `patio-ingreso*.test.ts` |
 
 **Ejemplo en el formato completo de la plantilla:**
 
@@ -6838,7 +6870,7 @@ Un requisito se considera terminado cuando:
 | OBJ-001, OBJ-003, OBJ-007 | RN-001 a RN-005, RN-014, RN-029, RN-032 | RF-ING-07, RF-FIFO-05 | UC-025 | HU-3.1 (US-04) | CA-RF-ING-07-01, 02 · CA-RF-FIFO-05-01 | TC-025 |
 | OBJ-002, OBJ-007 | RN-001 a RN-005, RN-026 a RN-028 | RF-OPT-01 | UC-004 | HU-2.3 | CA-RF-OPT-01-01 a 06 | TC-009, TC-024, TC-026 |
 | OBJ-005 | RN-025 | RF-CAL-01 a RF-CAL-03 | UC-005 | HU-2.4 | CA-RF-CAL-01-01, CA-RF-CAL-02-01 | — |
-| OBJ-005 | RN-008, RN-031 | RF-ING-04 a RF-ING-06 | UC-006 | HU-3.1 a HU-3.3 | CA-RF-ING-04-01, 05-01, 06-01 | TC-028 |
+| OBJ-005 | RN-008, RN-031 | RF-ING-04 a RF-ING-06 | UC-006 | HU-3.1 a HU-3.3, HU-09 (DPO-039 a DPO-044) | CA-RF-ING-04-01 · CA-RF-ING-05-01 a 04 · CA-RF-ING-06-01 a 03 | TC-028 |
 | OBJ-002 | RN-014, RN-015, RN-024 | RF-CAM-01 a RF-CAM-03 | UC-007, UC-014 | HU-3.4, HU-6.1 | CA-RF-CAM-01-01 a 03 | TC-014 |
 | OBJ-001 | RN-008 | RF-INV-04 | UC-008 | HU-4.1, HU-4.2 | CA-RF-INV-04-01 | TC-018 |
 | OBJ-001 | RN-002 a RN-006 | RF-GD-01, RF-GD-02 | UC-009, UC-010 | HU-4.3, HU-4.4 | CA-RF-GD-01-01, 02 · CA-RF-GD-02-01 | TC-010 |

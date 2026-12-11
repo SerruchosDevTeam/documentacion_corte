@@ -52,6 +52,22 @@ Desde tu computador, en la carpeta de `nexo_corte`:
 
 El script se conecta por SSH al servidor, copia `docker-compose.server.yml`, descarga las imágenes nuevas y reinicia solo los contenedores que cambiaron. Si la descarga falla, se detiene y producción sigue con la versión anterior.
 
+### 3b. Actualizar la base de datos (solo si la versión trae scripts `db:`)
+
+`./deploy.sh` **no** ejecuta los scripts de actualización de la base de datos. Cuando una versión los incluye, hay que correrlos en el servidor, desde `backend_corte`, con `DATABASE_URL` apuntando a la base de producción, **antes o junto con el despliegue**. Son aditivos e idempotentes: no hacen reset ni seed y no modifican pallets.
+
+Versión HU-09 (gestión de ingresos del Patio, fusionada el 10-12-2026):
+
+```bash
+pnpm run db:estado-eliminado   # agrega el estado ELIMINADO a pallet.estado si falta
+pnpm run db:limites-envase     # cantidad_maxima por envase y columnas version (pallet, nota_calidad)
+pnpm run db:cargo-calidad      # cargo Calidad -> Encargado de calidad; Encargado -> Ayudante
+pnpm run db:generate
+pnpm run build
+```
+
+Si no se corren, el backend sigue aceptando los nombres antiguos de los cargos, pero no hay límites por envase configurables ni la baja lógica de pallets. Cada script tiene la opción `--comprobar` (donde existe) para ver qué falta sin cambiar nada.
+
 ### 4. Verificar
 
 ```bash

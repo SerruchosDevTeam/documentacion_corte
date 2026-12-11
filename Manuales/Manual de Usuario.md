@@ -4,7 +4,7 @@
 
 **Edición:** 2.0 · **Fecha:** 7 de diciembre de 2026
 
-**Aplicación documentada:** HU-08 (sección 4.9): frontend `4711cd3` y backend `75547f1`, rama `hu-08-detalle-lote`. HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
+**Aplicación documentada:** HU-08 (sección 4.9): frontend `2c33e12` y backend `86442cd` (main, con HU-09 integrada). HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
 
 Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida y la configuración de parámetros. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
 
@@ -18,6 +18,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Cambio solicitado T-01: nueva distribución](#cambio-t-01)
    - [Editar y reorganizar pallets — HU-12](#editar-reorganizar)
    - [Historial del pallet, pallets del lote y búsqueda de lote — HU-08](#detalle-lote)
+   - [Gestionar ingresos del Patio — HU-09](#ingresos-patio)
 5. [Despacho de pallets (1 y varios) — HU-11](#despachos)
 6. [Alertas FEFO/FIFO y de vencimiento — HU-14](#alertas)
 7. [Configuración Data-Driven de parámetros — HU-10](#configuracion)
@@ -31,6 +32,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Validación de HU-10](#validacion-hu-10)
    - [Revisión de HU-04](#validacion-hu-04)
    - [Validación de HU-08](#validacion-hu-08)
+   - [Validación de HU-09](#validacion-hu-09)
 
 <a id="acceso"></a>
 
@@ -439,12 +441,12 @@ El ejemplo usa **Stout**, **Barril**, lote **26-942**, **32 barriles por pallet*
 1. En el menú lateral, entra a **Patio** y pulsa **Nuevo ingreso patio**, arriba a la derecha.
 2. En **Registrar Ingreso · Nuevo lotes en Patio**, elige **¿Qué estilo vas a ingresar?**. Al seleccionar uno aparecen las opciones de envase.
 3. Selecciona **Lata** o **Barril** en **¿Qué tipo de envase vas a ingresar?**. Comprueba que la opción quede resaltada.
-4. En **Datos del lote**, revisa **ID de Lote**. Se propone un código, pero debes sustituirlo si no es el código real de producción. Ajusta **Cantidad (cajas)** o **Número de barriles** con los botones **− / +** o escribiendo un número entero de **1 a 60**. Esa cantidad se aplicará a *cada* pallet.
+4. En **Datos del lote**, revisa **ID de Lote**. Se propone un código, pero debes sustituirlo si no es el código real de producción. Ajusta **Cantidad (cajas)** o **Número de barriles** con los botones **− / +** o escribiendo un número entero de **1 hasta el máximo del envase** (Caja Latas 72, Barril Euro 16, Barril Slim 14 y Petainer 9; el Jefe de Planta lo configura). Esa cantidad se aplicará a *cada* pallet.
 5. En **Foto del pallet**, si corresponde, selecciona **una imagen** PNG, JPG, WebP o GIF de hasta **2 MB**. Puedes verla y quitarla antes de confirmar. Por ahora es solo una vista previa temporal: **la imagen no se envía ni se guarda** y se descarta al cerrar el formulario. Este paso es opcional.
 6. En **Cantidad de pallets del lote**, indica un entero entre **1 y 999** con los botones o escribiéndolo. Para el ejemplo, escribe **5**.
-7. En **Nota de calidad**, escribe observaciones si las tienes. Es opcional; admite hasta **2.000 caracteres**.
+7. En **Nota de calidad**, escribe observaciones si las tienes. Es opcional; admite hasta **1.000 caracteres**.
 
-**Resultado esperado:** el botón **Confirmar ingresos** se habilita cuando hay estilo, envase, lote, cantidad por pallet y número de pallets válidos. Cambiar el estilo vuelve a proponer un lote y una cantidad y desmarca el envase; revisa nuevamente esos campos antes de confirmar. La fecha de envasado se toma automáticamente al guardar: esta pantalla no permite elegir una fecha anterior.
+**Resultado esperado:** el botón **Confirmar ingresos** se habilita cuando hay estilo, envase, lote, cantidad por pallet y número de pallets válidos. Cambiar el estilo vuelve a proponer un lote y una cantidad y desmarca el envase; revisa nuevamente esos campos antes de confirmar. En **Fecha de envasado** puedes elegir hoy o una fecha anterior, pero no una futura; el vencimiento se calcula desde esa fecha. Todos los cargos pueden registrar un ingreso (ver [HU-09](#ingresos-patio)).
 
 ![Figura 3.6. Formulario de ingreso masivo en Patio](imagenes/hu-04/01-formulario.png)
 
@@ -458,7 +460,7 @@ El ejemplo usa **Stout**, **Barril**, lote **26-942**, **32 barriles por pallet*
 4. Comprueba en cada fila **Cerveza, Envase, Cantidad, Estado «En patio», Envasado y Vencimiento**. El estilo, envase, cantidad y fechas del lote coinciden entre las filas; el ID del pallet es diferente. El resumen de arriba suma los pallets y sus cantidades.
 5. Si no ves las filas, borra los filtros o la búsqueda y pulsa **Actualizar inventario**. Antes de volver a confirmar, verifica si los registros ya existen para evitar un intento duplicado.
 
-**Resultado esperado:** al registrar cinco pallets aparecen **cinco filas** inmediatamente en Patio y los registros permanecen disponibles al actualizar la página. El botón de **Detalles** permite revisar cada pallet y su nota, y el lápiz de **Editar** permite corregirlo según [HU-12](#editar-reorganizar). El botón de traslado a cámara sigue deshabilitado.
+**Resultado esperado:** al registrar cinco pallets aparecen **cinco filas** inmediatamente en Patio y los registros permanecen disponibles al actualizar la página. El botón de **Detalles** permite revisar cada pallet y su nota, y el lápiz de **Editar** permite corregirlo según [HU-09](#ingresos-patio). El botón de traslado a cámara sigue deshabilitado.
 
 ![Figura 3.7. Cinco pallets del mismo lote en la tabla de Patio](imagenes/hu-04/03-tabla-patio.png)
 
@@ -477,7 +479,7 @@ El ejemplo usa **Stout**, **Barril**, lote **26-942**, **32 barriles por pallet*
 
 | Lo que ves | Qué hacer |
 |---|---|
-| **Confirmar ingresos** deshabilitado | Selecciona estilo y envase; comprueba el ID del lote, un número entero de 1 a 60 por pallet y entre 1 y 999 pallets. |
+| **Confirmar ingresos** deshabilitado | Selecciona estilo y envase; comprueba el ID del lote, un número entero de 1 hasta el máximo del envase por pallet y entre 1 y 999 pallets. |
 | El lote ya existe con otra cerveza | Selecciona la cerveza del lote existente. Puedes conservar el mismo ID y cambiar el envase de los pallets nuevos. |
 | No sabes si se guardó | Revisa el número de pallets en Patio y el ID de cada fila antes de volver a confirmar, para no repetir el ingreso. |
 | Error al adjuntar la imagen | Selecciona una sola imagen PNG, JPG, WebP o GIF de como máximo 2 MB. Retira los archivos rechazados y vuelve a seleccionar. |
@@ -615,8 +617,8 @@ La tarjeta [T-01 de «Sugerencias Listas»](https://trello.com/c/61GGClsn) recog
 
 #### Antes de comenzar
 
-Inicia sesión como **Jefe de planta** o **Calidad**. El pallet debe estar disponible
-en Cámara de frío, Patio o Bodega 2. Comprueba siempre su **ID de pallet**: distintos
+Inicia sesión como **Jefe de Planta** o **Encargado de calidad**. El pallet debe estar disponible
+en Cámara de frío, Patio o Bodega 2. La edición y la baja de los pallets de Patio se explican en la [sección 4.10 (HU-09)](#ingresos-patio). Comprueba siempre su **ID de pallet**: distintos
 pallets pueden compartir el mismo ID de lote.
 
 #### Abrir y completar la edición
@@ -631,10 +633,10 @@ pallets pueden compartir el mismo ID de lote.
 |---|---|
 | Cerveza | En **Todo el lote**, selecciona un tipo activo para todos sus pallets. No se cambia desde **Solo pallet**. |
 | Envase | Selecciona un tipo activo y compatible con la posición que ocupa. |
-| Cantidad | Un número entero entre 1 y 60 cajas o barriles. |
+| Cantidad | Un número entero entre 1 y el máximo del envase elegido (Caja Latas 72, Barril Euro 16, Barril Slim 14, Petainer 9). |
 | Fecha de envase | Se puede corregir por pallet, o aplicar una misma fecha a todo el lote; no se permiten fechas futuras. El vencimiento se ajusta por la misma cantidad de días. |
 | Vencimiento | No aparece como campo de edición. Al corregir la cerveza del lote, se recalcula según la fecha de envase de cada pallet y la vida útil de la cerveza seleccionada. |
-| Nota de calidad | Observación opcional, de hasta 2000 caracteres. En **Todo el lote**, se agrega a cada pallet. |
+| Nota de calidad | Observación opcional, de hasta 1000 caracteres. En **Todo el lote**, se agrega a cada pallet. |
 
 **Alcance:** un lote tiene una sola cerveza. **Solo pallet** conserva esa cerveza
 y cambia únicamente los datos propios del pallet seleccionado. **Todo el lote**
@@ -663,7 +665,7 @@ En la tabla de la ubicación, pulsa el icono de ojo de la fila. El panel muestra
 
 #### Eliminar un pallet en Patio
 
-En Patio, busca la fila y pulsa el icono de papelera de **Eliminar**. Revisa el ID y el lote y confirma con **Aceptar**, o pulsa **Cancelar**. La eliminación es permanente y conserva el lote y los demás pallets. Si el pallet tiene movimientos, la eliminación se bloquea para conservar su historial. Sus notas se copian a la auditoría, y sus alertas se conservan desvinculadas del pallet; la auditoría conserva la asociación original.
+En Patio, busca la fila y pulsa el icono de papelera de **Eliminar**. Revisa el ID y el lote y confirma con **Aceptar**, o pulsa **Cancelar**. La eliminación es una **baja lógica**: el pallet queda en estado **ELIMINADO**, deja de aparecer en el inventario y libera su lugar, pero no se borra del sistema. Se conservan el lote, sus notas, sus alertas y todo su historial. Es definitiva: no hay forma de restaurarlo (ver [HU-09](#ingresos-patio)).
 
 #### Reorganizar la cámara
 
@@ -688,7 +690,7 @@ se confirma un guardado parcial.
 | El envase no corresponde a la posición | Reorganiza primero a una zona compatible; no fuerces un envase en una zona exclusiva de otro tipo. |
 | El apilamiento no permite el cambio | Respeta la capacidad y evita mezclar latas con pallets apilados. |
 | El formulario muestra un error | Corrige el campo indicado; los datos introducidos permanecen disponibles. |
-| No aparece Editar o Reorganizar | Comprueba que tu cuenta activa corresponda a Jefe de planta o Calidad. |
+| No aparece Editar o Reorganizar | Comprueba que tu cuenta activa corresponda a Jefe de Planta o Encargado de calidad. |
 
 **Comprobación (26-10-2026):** pruebas MySQL de edición individual y masiva,
 aislamiento de los cambios individuales, corrección de la cerveza en todo el lote,
@@ -761,6 +763,92 @@ Pulsa **Limpiar**. El mapa vuelve a verse normal, el campo queda vacío y el men
 | «La búsqueda no está disponible hasta cargar los datos.» | El mapa no ha cargado. Espera o pulsa **Reintentar carga**. |
 | El historial muestra un mensaje de error | Pulsa **Reintentar** en esa sección. Si sigue fallando, avisa al responsable. |
 | No puedo abrir un pallet de la lista del lote | Solo se abren los pallets que están en esta cámara. Para los de Patio o Bodega 2, ve a esa vista o a **Inventario**. |
+
+---
+
+<a id="ingresos-patio"></a>
+
+### 4.10. Gestionar ingresos del Patio — HU-09
+
+Esta sección explica cómo registrar, corregir y dar de baja los pallets que están en **Patio**, antes de ubicarlos en la cámara. Corresponde a la historia [HU-09 — Gestión de ingresos del Patio](https://trello.com/c/GAUx9npO).
+
+#### Antes de comenzar
+
+Entra a **Patio** desde el menú lateral. Lo que puedes hacer depende de tu cargo:
+
+| Cargo | Registrar un ingreso | Editar | Eliminar |
+|---|---|---|---|
+| Jefe de Planta | Sí | Sí | Sí |
+| Encargado de calidad | Sí | Sí | Sí |
+| Operario/Ayudante | Sí | No | No |
+| Personal de reparto | Sí | No | No |
+
+Si tu cargo no puede editar ni eliminar, no verás esos botones en la tabla.
+
+El máximo de elementos por pallet depende del envase. Lo guarda el sistema y lo configura el Jefe de Planta en **Configuración**:
+
+| Envase | Máximo por pallet (valor inicial) |
+|---|---|
+| Caja Latas | 72 |
+| Barril Euro | 16 |
+| Barril Slim | 14 |
+| Petainer | 9 |
+
+Solo existe el ingreso manual: no hay carga de archivos.
+
+#### Registrar un ingreso
+
+1. En **Patio**, pulsa **Nuevo ingreso**.
+2. Elige **Un pallet** o **Varios pallets**, el estilo de cerveza y el envase. Cada envase muestra su máximo por pallet.
+3. Completa el **ID de lote** con el formato **AA-001 a AA-999** (por ejemplo, 26-912). El año (AA) lo escribes tú, por ejemplo `25-001` para un lote envasado el año anterior e ingresado en enero. Luego completa la **fecha de envasado** (hoy o una fecha anterior), la **cantidad** y, si corresponde, la **nota de calidad** de hasta 1.000 caracteres.
+4. Pulsa **Confirmar ingresos**. Aparece «N pallet(s) registrado(s) en Patio.» y las filas nuevas en la tabla, en estado **En patio**.
+
+El procedimiento completo del formulario está en la [sección 3.7](#ingreso-masivo).
+
+#### Corregir un pallet o un lote
+
+Solo con cargo de edición (Jefe de Planta o Encargado de calidad).
+
+1. En la fila del pallet, pulsa el **lápiz** de **Editar**.
+2. Elige el alcance: **Solo este pallet** o **Todo el lote** (indica cuántos pallets afecta). Los campos aparecen después de elegir.
+3. Corrige lo necesario:
+   - **Envase** y **cantidad**: la cantidad va de 1 al máximo del envase elegido. Si cambias el envase, el límite cambia con él.
+   - **Fecha de envase**: no puede ser futura. El vencimiento se ajusta.
+   - **Cerveza**: solo aparece en **Todo el lote**, para corregir un ingreso masivo mal hecho.
+4. Pulsa **Guardar cambios** y confirma con **Aceptar**. Aparece el aviso de guardado arriba a la derecha y se va a los cuatro segundos.
+
+El ID del pallet, el lote, la ubicación, el estado y la fecha de ingreso no cambian.
+
+#### Corregir una nota existente
+
+En **Editar** aparecen las notas de calidad que ya tiene el pallet. Corrige el texto (de 1 a 1.000 caracteres) y guarda. La nota anterior queda guardada en la auditoría y las notas de otros pallets no se modifican. En **Editar** no se agregan notas nuevas: para eso usa **Detalles** y **Agregar nota de calidad**.
+
+#### Si otra persona edita al mismo tiempo
+
+Si alguien guardó un cambio en el mismo pallet (o en la misma nota) mientras tú editabas, al guardar aparece en rojo: «El pallet cambió mientras lo editabas. Cierra y vuelve a abrir la edición para revisar los datos actuales.». No se aplica ningún cambio. Cierra el formulario, ábrelo de nuevo, revisa los datos nuevos y repite la corrección si aún hace falta.
+
+#### Eliminar un pallet de Patio
+
+1. En la fila del pallet, pulsa la **papelera** de **Eliminar**.
+2. Lee la confirmación «¿Seguro que quieres eliminar el pallet #N del lote …?» y pulsa **Aceptar** (o **Cancelar** para dejar todo igual).
+3. Aparece «Pallet marcado como Eliminado.» y la fila desaparece.
+
+**Qué significa:** el pallet pasa a **ELIMINADO**. Deja de aparecer en Patio, en Inventario y en la edición de lote, y su lugar queda libre, pero **no se borra del sistema**. Se conservan su lote, sus notas, sus alertas y su historial. La baja aparece **una sola vez** como **Eliminación** en **Ingresos y Despachos** y **no cuenta como despacho**. La eliminación es definitiva: no se puede deshacer.
+
+#### Si algo no funciona
+
+| Lo que ves | Qué hacer |
+|---|---|
+| No aparecen **Editar** ni **Eliminar** | Tu cargo no los tiene. Pide la corrección a un Encargado de calidad o al Jefe de Planta. |
+| «La cantidad debe estar entre 1 y N para (envase).» | Ingresa una cantidad dentro del máximo del envase elegido. |
+| «La fecha de envase no puede ser futura.» | Elige hoy o una fecha anterior. |
+| «La nota puede tener hasta 1000 caracteres.» | Acorta la nota. |
+| «El ID de lote debe tener el formato AA-001 a AA-999, con un año que no sea futuro.» | Escribe el código con dos dígitos de año, un guion y tres dígitos (001 a 999), por ejemplo 26-912. El año lo escribes tú. |
+| «El pallet cambió mientras lo editabas…» | Cierra y abre la edición de nuevo (ver arriba). |
+| «Solo puedes editar pallets disponibles en Cámara, Patio o Bodega 2.» | El pallet ya no está disponible (por ejemplo, fue eliminado). |
+| Error al guardar o al eliminar | No se pierde ni cambia nada. Revisa la conexión y repite la acción; si persiste, avisa al responsable. |
+
+**Control del documento:** instrucciones contrastadas con el código de HU-09 al 10-12-2026 (backend `d737eef`, frontend `a3976f4`) y con la ejecución de QA descrita en el [anexo 8.10](#validacion-hu-09).
 
 ---
 
@@ -1075,17 +1163,17 @@ Los tipos de cerveza definen la **vida útil** (días hasta el vencimiento) y el
 
 Los envases disponibles en el ejemplo son **Barril Euro**, **Barril Slim**, **Caja Latas** y **Petainer**.
 
-1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Estado** y **Editar**.
-2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
+1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Máx. por pallet**, **Estado** y **Editar**.
+2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre**, la **Cantidad máxima por pallet**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
 3. Para **editar** o **activar/desactivar** un envase, usa **Editar** o el interruptor de **Estado**.
 
-> En esta versión, el formulario de envase solo pide **nombre** y **estado**: la **cantidad máxima por pallet no se configura aquí** (se gestiona como parámetro del sistema, no desde esta pantalla).
+La **cantidad máxima por pallet** es el límite de cajas o barriles que se acepta al ingresar o editar un pallet de ese envase (HU-09, [sección 4.10](#ingresos-patio)). Valores iniciales: Caja Latas 72, Barril Euro 16, Barril Slim 14 y Petainer 9. Si cambias el máximo, el formulario y el servidor usan el valor nuevo sin reiniciar; **los pallets ya registrados no cambian**. Solo el Jefe de Planta administra esta pantalla.
 
 **Resultado esperado:** el envase queda disponible (o inactivo) para el registro de producción.
 
 ![Figura 7.4. Formulario para crear o editar un envase](imagenes/us-15/04-envases.png)
 
-*Figura 7.4. El envase se define solo con nombre y estado.*
+*Figura 7.4. Formulario de envase. La captura es anterior al campo de cantidad máxima por pallet.*
 
 ### 7.5. Administrar tipos de alerta
 
@@ -1110,7 +1198,7 @@ La tabla cruza cada cargo con los accesos **Consultar inventario**, **Ver cámar
 
 | Cargo | Consultar inventario | Ver cámara y alertas | Ingresos y despachos | Administrar usuarios | Configuración |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Jefe de planta | Sí | Sí | Sí | Sí | Sí |
+| Jefe de Planta | Sí | Sí | Sí | Sí | Sí |
 | Ayudante | Sí | Sí | No | No | No |
 | Calidad | Sí | Sí | No | No | No |
 | Personal de reparto | Sí | Sí | No | No | No |
@@ -1182,7 +1270,7 @@ Las pruebas validan autenticación y navegación, no las cifras del inventario d
 | Mínimo de 10 caracteres alfanuméricos | No es una política uniforme en esta versión. Login exige un valor no vacío; creación de usuarios genera cinco dígitos del RUT; cambio desde Mi perfil exige 12 caracteres con mayúscula, minúscula y número; edición administrativa admite al menos 8. |
 | Emisión de JWT | Implementada; duración por defecto de 8 horas, configurable. No se incluyen tokens en el manual. |
 | Redirección por rol | Todos los perfiles navegan a `/dashboard`; el menú se filtra por rol. |
-| Asignación de rol | Ayudante y Calidad se mapean a OPERARIO. Los nombres no reconocidos caen en JEFE_PLANTA; el seed usa «Jefe de Planta» y el mapa contiene «Jefe de planta». Ese valor por defecto debe revisarse antes de certificar el control de acceso. |
+| Asignación de rol | Ayudante y Calidad se mapean a OPERARIO. Los nombres no reconocidos caen en JEFE_PLANTA; el seed usa «Jefe de Planta» y el mapa contiene «Jefe de Planta». Ese valor por defecto debe revisarse antes de certificar el control de acceso. |
 | Protección por rol | Usuarios y Configuración verifican en el servidor que la cuenta esté activa y sea Jefe de Planta. No todas las rutas tienen controles equivalentes: las rutas de pallets y la grilla no usan requireAuth. No se certifica aislamiento completo por rol. |
 | Selector de perfil | Cambia el estado y el menú del frontend; no emite un nuevo token ni reasigna el rol de la cuenta. No se documenta como mecanismo de autorización. |
 | Restauración de sesión | El token se guarda, pero AppProvider inicia sin sesión y no la restaura tras recargar. |
@@ -1240,7 +1328,7 @@ Esta revisión **no certifica el cumplimiento integral del criterio de permisos 
 
 #### Particularidades de la versión
 
-- El selector muestra «Jefe de plata»; el servidor lo traduce a «Jefe de planta». El manual conserva la etiqueta visible y explica su significado.
+- El selector muestra «Jefe de plata»; el servidor lo traduce a «Jefe de Planta». El manual conserva la etiqueta visible y explica su significado.
 - La creación admite cuatro cargos. La edición puede conservar un cargo preexistente distinto, pero no es un mecanismo para crear nuevos cargos.
 - El RUT se normaliza eliminando puntos y guion. La validación comprueba el formato; no calcula el dígito verificador.
 - La contraseña inicial usa cinco dígitos numéricos del RUT completo. Editar el RUT sin enviar contraseña no cambia la contraseña vigente.
@@ -1515,7 +1603,7 @@ Solicitar después a una persona ajena a la redacción que complete el recorrido
 
 **Historia:** HU-08 — Detalle extendido del lote y búsqueda de lote (Trello, checklist «Criterios de Aceptación (PO)»).
 
-**Fecha:** 07-12-2026 · **Edición del manual:** 2.0. Se contrastó la sección 4.9 con el código de la rama `hu-08-detalle-lote` (frontend `4711cd3`, backend `75547f1`) y con la ejecución de QA en un entorno local con datos de prueba.
+**Fecha:** 07-12-2026 · **Edición del manual:** 2.0. Se contrastó la sección 4.9 con el código de `main` (frontend `2c33e12`, backend `86442cd`, con HU-09 ya integrada) y con la ejecución de QA en un entorno local con datos de prueba. Las evidencias de los 13 casos están en la planilla «Casos de prueba QA Sprint 2» (lista Recursos de Trello).
 
 #### Comprobaciones (QA)
 
@@ -1524,27 +1612,72 @@ Casos de la planilla `CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestaña HU-08:
 | Caso | Criterio | Resultado |
 |---|---|---|
 | HU08-CP-01 | CA-01 datos del detalle | Aprobado (02-12-2026) |
-| HU08-CP-02 | CA-02 fecha de envasado y vencimiento | Aprobado (02-12-2026) |
-| HU08-CP-03 | CA-07 búsqueda por código completo | Aprobado (02-12-2026) |
+| HU08-CP-02 | CA-02 fecha de envasado y vencimiento | Aprobado (07-12-2026, re-ejecutado en main) |
+| HU08-CP-03 | CA-07 búsqueda por código completo | Aprobado (07-12-2026, re-ejecutado en main) |
 | HU08-CP-04 | CA-11 error de carga y Reintentar | Aprobado (02-12-2026) |
-| HU08-CP-05 | CA-03 historial del más reciente al más antiguo | Aprobado (02-12-2026) |
+| HU08-CP-05 | CA-03 historial del más reciente al más antiguo | Aprobado (07-12-2026, re-ejecutado en main) |
 | HU08-CP-06 | CA-03 historial para todos los cargos | Falló el 02-12 (Reparto sin historial); aprobado en la re-prueba del 07-12-2026 |
 | HU08-CP-07 | CA-04 «Sin movimientos registrados» | Aprobado (02-12-2026) |
-| HU08-CP-08 | CA-05 pallets activos y despachados del lote | **Bloqueado:** depende de HU-09 |
+| HU08-CP-08 | CA-05 pallets activos y despachados del lote | Bloqueado el 02-12 (dependía de HU-09); aprobado el 07-12-2026 con HU-09 integrada (lote 26-801: 2 pallets En Cámara y 1 Despachado) |
 | HU08-CP-09 | CA-05 sin pallets eliminados | Falló el 02-12 (eliminados visibles); aprobado en la re-prueba del 07-12-2026 |
 | HU08-CP-10 | CA-06 abrir otro pallet del lote | Aprobado (02-12-2026) |
-| HU08-CP-11 | CA-08 búsqueda parcial y sin mayúsculas | Aprobado (02-12-2026) |
-| HU08-CP-12 | CA-09 lote inexistente y campo vacío | Aprobado (02-12-2026) |
+| HU08-CP-11 | CA-08 búsqueda parcial y sin mayúsculas | Aprobado (07-12-2026, re-ejecutado en main) |
+| HU08-CP-12 | CA-09 lote inexistente y campo vacío | Aprobado (07-12-2026, re-ejecutado en main) |
 | HU08-CP-13 | CA-10 Limpiar | Aprobado (02-12-2026) |
 
 #### Límites de la versión documentada
 
-- La lista de pallets del lote con un pallet despachado (CP-08) se vuelve a probar cuando se integre HU-09.
+- La lista de pallets del lote con un pallet despachado (CP-08) se probó el 07-12-2026 con HU-09 integrada.
+- En CP-06 no se probó el cargo Ayudante: no hay cuentas con ese cargo en la base de QA.
 - La búsqueda solo considera los pallets En Cámara de esta cámara. Un lote inexistente y uno que está solo en Patio muestran el mismo mensaje (observación de QA en CP-12; es el comportamiento acordado).
 - QA observó en CP-01 que el panel de detalle puede quedar estrecho con las secciones nuevas. No bloquea.
 
 #### Revisión con un compañero — pendiente
 
 Entregar la sección 4.9 y una cuenta de prueba, y solicitar: «Busca el lote que te indicamos, abre uno de sus pallets, revisa quién lo movió por última vez, abre otro pallet del mismo lote desde la lista y limpia la búsqueda, usando solo el manual».
+
+**Revisor, fecha y observaciones:** pendientes.
+
+
+<a id="validacion-hu-09"></a>
+
+### 8.10. Validación de HU-09
+
+**Historia:** HU-09 — Gestión de ingresos del Patio (Trello, checklist «Criterios de Aceptación (PO)»).
+
+**Fecha:** 10-12-2026 · **Edición del manual:** 2.0. Se contrastó la sección 4.10 con el código de la rama `codex/hu-09-gestion-de-ingresos-del-patio` (backend `d737eef`, frontend `a3976f4`), fusionada en `main` ese día, y con la ejecución de QA en un entorno local con datos de prueba.
+
+#### Comprobaciones (QA)
+
+Casos de la planilla `CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestaña HU-09:
+
+| Caso | Criterio | Resultado |
+|---|---|---|
+| HU09-CP-01 | CA-01 ingresar un pallet | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-02 | CA-01 y CA-14 ingresar con cada cargo | Falló el 05-12 (Personal de reparto no podía ingresar); aprobado el 10-12-2026 con Encargado de calidad, Operario/Ayudante y Personal de reparto (201 Created). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-03 | CA-02 formato del lote | Aprobado (11-12-2026) con la misma evidencia del 05-12-2026. El PO corrigió el criterio, que fijaba el año actual: lo único que se exige es el formato AA-001 a AA-999, y el año lo escribe el usuario (por ejemplo, un lote del año anterior). Rama `main`, backend `5ac57f7` · frontend `7084be0` (11-12-2026) |
+| HU09-CP-04 | CA-03 límites de cantidad, pallets y nota | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-05 | CA-04 solo ingreso manual | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-06 | CA-05 editar un pallet | Aprobado (05-12-2026); con hallazgo: se podía guardar 56 unidades de barril. Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-07 | CA-06 editar el lote, con cerveza | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-08 | CA-07 validaciones al editar | Falló el 05-12 (cantidad no autorizada); aprobado el 10-12-2026 con el máximo por envase. Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-09 | CA-08 corregir notas | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-10 | CA-09 edición concurrente | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-11 | CA-10 eliminar con baja lógica | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-12 | CA-11 trazabilidad de la baja (también verifica CA-16: el detalle del pallet en Patio muestra su nota de calidad) | Bloqueado el 05-12; aprobado el 10-12-2026 (pallet ELIMINADO fuera del inventario, nota e historial conservados). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-13 | CA-12 ELIMINADO oculto | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-14 | CA-13 cancelar la eliminación | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-15 | CA-14 permisos | Falló el 05-12 (un cargo sin permiso podía editar); aprobado el 10-12-2026 (403 para Operario/Ayudante y Personal de reparto). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-16 | CA-15 mensajes de error | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+
+#### Límites de la versión documentada
+
+- El máximo por envase se leyó de la base con los valores iniciales de la sección 4.10. Si el Jefe de Planta los cambia, la sección debe reflejar los valores vigentes.
+- Los pallets eliminados no se pueden consultar desde la pantalla: la comprobación de su historial se hizo con la consola del navegador y con la base de datos.
+- La columna Editar y Eliminar sigue visible en la cabecera de la tabla para los cargos sin permiso, con las celdas vacías.
+
+#### Revisión con un compañero — pendiente
+
+Entregar la sección 4.10 y una cuenta de prueba, y solicitar: «Registra un pallet con una nota, corrige su cantidad, corrige la nota y elimínalo, usando solo el manual».
 
 **Revisor, fecha y observaciones:** pendientes.
