@@ -2,9 +2,9 @@
 
 **Cervecería Cuello Negro**
 
-**Edición:** 1.6 · **Fecha:** 20 de octubre de 2026
+**Edición:** 1.9 · **Fecha:** 26 de octubre de 2026
 
-**Aplicación documentada:** HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
+**Aplicación documentada:** HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
 
 Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida y la configuración de parámetros. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
 
@@ -16,6 +16,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Ingreso masivo a Patio — HU-04](#ingreso-masivo)
 4. [Gemelo Digital 2D — Bodega 1 — HU-06](#bodega-1)
    - [Cambio solicitado T-01: nueva distribución](#cambio-t-01)
+   - [Editar y reorganizar pallets — HU-12](#editar-reorganizar)
 5. [Despacho de pallets (1 y varios) — HU-11](#despachos)
 6. [Alertas FEFO/FIFO y de vencimiento — HU-14](#alertas)
 7. [Configuración Data-Driven de parámetros — HU-10](#configuracion)
@@ -372,7 +373,7 @@ Si todavía estás seleccionando, **Cancelar selección** sale de ese modo. Si y
 1. Revisa una última vez estilo, lote, cantidad, envase y ubicación.
 2. Pulsa **Confirmar Ingreso** una sola vez. Mientras se procesa, el botón muestra **Guardando...**.
 3. Cuando el formulario se cierre, busca el código del lote en la cámara. En el ejemplo, **26-904** aparece en la zona de latas, C3.
-4. Toca el pallet para abrir **Detalles del Lote**. Comprueba **Lager**, **48 cajas**, **Lata** y el estado **En Cámara**.
+4. Toca el pallet para abrir **Detalles del pallet**. Comprueba **Lager**, **48 cajas**, **Lata** y el estado **En Cámara**.
 5. Para verificar que quedó guardado, recarga la página y busca nuevamente el lote. En esta versión puede desaparecer el menú o dejar de abrirse el detalle tras recargar: vuelve a la pantalla de inicio de sesión, ingresa de nuevo y entra a «Vista de Cámara». **No registres el pallet otra vez.**
 
 **Resultado esperado:** el pallet continúa visible después de recargar. El ejemplo 26-904 se guardó y permaneció visible durante la prueba.
@@ -452,10 +453,10 @@ El ejemplo usa **Stout**, **Barril**, lote **26-942**, **32 barriles por pallet*
 1. Revisa el ID del lote, el estilo, el envase, la cantidad **por pallet** y el número de pallets. En el ejemplo, **5 × 32** significa cinco pallets de 32 barriles cada uno, no 32 barriles entre todos.
 2. Pulsa **Confirmar ingresos** una sola vez y espera **Guardando…**. El formulario se cierra al terminar y aparece una notificación con la cantidad registrada. Si decides salir antes de enviar, pulsa **Cancelar** o la **X**: no se crea ningún pallet.
 3. En la tabla de **Patio**, busca el ID del lote. Debe aparecer una fila por cada pallet creado. En el ejemplo se ven cinco filas con el lote **26-942** y distintos números de pallet.
-4. Comprueba en cada fila **Cerveza, Envase, Cantidad, Estado «En patio», Ingreso, Envasado y Vencimiento**. El estilo, envase, cantidad y fechas del lote coinciden entre las filas; el ID del pallet es diferente. El resumen de arriba suma los pallets y sus cantidades.
+4. Comprueba en cada fila **Cerveza, Envase, Cantidad, Estado «En patio», Envasado y Vencimiento**. El estilo, envase, cantidad y fechas del lote coinciden entre las filas; el ID del pallet es diferente. El resumen de arriba suma los pallets y sus cantidades.
 5. Si no ves las filas, borra los filtros o la búsqueda y pulsa **Actualizar inventario**. Antes de volver a confirmar, verifica si los registros ya existen para evitar un intento duplicado.
 
-**Resultado esperado:** al registrar cinco pallets aparecen **cinco filas** inmediatamente en Patio y los registros permanecen disponibles al actualizar la página. El botón de **Detalles** permite revisar cada pallet y su nota. El botón de traslado a cámara sigue deshabilitado en esta versión.
+**Resultado esperado:** al registrar cinco pallets aparecen **cinco filas** inmediatamente en Patio y los registros permanecen disponibles al actualizar la página. El botón de **Detalles** permite revisar cada pallet y su nota, y el lápiz de **Editar** permite corregirlo según [HU-12](#editar-reorganizar). El botón de traslado a cámara sigue deshabilitado.
 
 ![Figura 3.7. Cinco pallets del mismo lote en la tabla de Patio](imagenes/hu-04/03-tabla-patio.png)
 
@@ -505,7 +506,7 @@ El gemelo digital es el mapa interactivo de Bodega 1 de [HU-06 — Gemelo Digita
 
 La vista identifica automáticamente la cámara principal. No necesitas escribir el número de bodega ni cambiar la dirección después de una carga de datos.
 
-El recorrido se comprobó con **Jefe de Planta** y **Calidad**. En esta versión, Calidad utiliza el perfil de interfaz **Operario**. Ambos pueden consultar la grilla y abrir detalles; el botón **Reorganizar** aparece para Jefe de Planta.
+El recorrido se comprobó con **Jefe de Planta** y **Calidad**. En esta versión, Calidad utiliza el perfil de interfaz **Operario**. Ambos pueden consultar la grilla y abrir detalles; con HU-12, **Reorganizar** y **Editar pallet** están disponibles para Jefe de Planta y Calidad.
 
 **Resultado esperado:** ves el mapa con Zona Latas, Zona Extra y Zona Barriles, como en la figura 4.1.
 
@@ -550,13 +551,13 @@ En una torre, cada nivel visible tiene su propio lote y puede tener una variedad
 ### 4.4. Consultar el detalle de un pallet
 
 1. En modo de consulta normal, toca un pallet ocupado. Si hay varios apilados, toca directamente el nivel deseado.
-2. Se abre el panel **Detalles del Lote**.
+2. Se abre el panel **Detalles del pallet**.
 3. Revisa **ID Lote**, **Estilo**, **Cantidad**, **Estado**, **Envase** y **Fecha de Envasado**. En la parte superior aparece el indicador de alerta y tiempo restante.
 4. Cierra el panel con la **X** de su esquina superior para volver al mapa.
 
 En el ejemplo se toca **N2** de la segunda columna de Zona Barriles, fila A: se abre el lote **26-003**, de estilo **IPA**, con **48 cajas**, envase **Barril** y estado **En Cámara**.
 
-**Resultado esperado:** el código del panel coincide con el pallet que tocaste. Consultar y cerrar el detalle no cambia su ubicación ni su estado.
+**Resultado esperado:** el panel muestra por separado **ID Pallet** e **ID Lote**. Comprueba el ID Pallet antes de editar cuando varios pallets comparten lote. Consultar y cerrar el detalle no cambia su ubicación ni su estado.
 
 ![Figura 4.2. Detalle del lote 26-003 seleccionado en N2](imagenes/us-09/02-detalle.png)
 
@@ -570,11 +571,11 @@ Con una cuenta de Calidad, abre **Vista de Cámara** y toca el pallet del mismo 
 
 Aunque la pantalla dice «Vista en tiempo real», no uses esa frase como garantía de actualización instantánea. Si acabas de registrar una operación y no ves el resultado esperado, vuelve a consultar la vista. Si recargas la página y desaparecen el menú o los paneles, vuelve a iniciar sesión como se explica en [problemas de acceso](#acceso).
 
-**Resultado esperado:** Calidad puede leer la ocupación y los detalles sin entrar en modo de reorganización.
+**Resultado esperado:** Calidad puede leer la ocupación y los detalles. Con HU-12 también puede editar y reorganizar; consulta la sección 4.8.
 
 ![Figura 4.3. Vista de Cámara desde una cuenta de Calidad](imagenes/us-09/03-calidad.png)
 
-*Figura 4.3. Mapa disponible para Calidad; no aparece el botón Reorganizar.*
+*Figura 4.3. Captura histórica anterior a HU-12: en esa versión no aparecía Reorganizar para Calidad.*
 
 ### 4.6. Si algo no coincide
 
@@ -588,7 +589,7 @@ Aunque la pantalla dice «Vista en tiempo real», no uses esa frase como garant�
 | No reconoces un Petainer | No te guíes solo por la imagen: la versión actual no distingue su dibujo del de un barril. Consulta el texto de Envase y confirma con el responsable. |
 | La fecha o la alerta parece incorrecta | Informa al responsable y contrasta la fecha del lote antes de tomar decisiones. No modifiques el inventario solo para hacer coincidir el indicador. |
 
-**Reorganización:** este capítulo cubre la consulta del mapa. El guardado de movimientos no se ha validado en esta versión; una previsualización no confirma que se haya guardado una nueva ubicación.
+**Reorganización:** la sección 4.8 describe el guardado y descarte implementados en HU-12. Una previsualización solo pasa a estar guardada después de aceptar la confirmación y recibir el resultado correcto.
 
 <a id="cambio-t-01"></a>
 
@@ -603,6 +604,94 @@ La tarjeta [T-01 de «Sugerencias Listas»](https://trello.com/c/61GGClsn) recog
 | Otras columnas de Barriles | Mantienen la distribución descrita en este capítulo. | No se pidió añadirles una cuarta fila ni una sección para latas. |
 
 **Pendiente de definición:** la tarjeta no fija cuál será la cuarta posición (se plantea **D4** como posibilidad), si la sección de latas ocupará solo esa posición o un sector mayor, ni sus límites de apilado. Hasta que esas reglas se acuerden y el sistema muestre la nueva distribución, sigue utilizando las posiciones **visibles y habilitadas** de tu versión; no registres un pallet en una posición nueva basándote solo en esta propuesta. La figura 4.1 representa el mapa anterior al cambio.
+
+---
+
+<a id="editar-reorganizar"></a>
+
+### 4.8. Editar y reorganizar pallets — HU-12
+
+#### Antes de comenzar
+
+Inicia sesión como **Jefe de planta** o **Calidad**. El pallet debe estar disponible
+en Cámara de frío, Patio o Bodega 2. Comprueba siempre su **ID de pallet**: distintos
+pallets pueden compartir el mismo ID de lote.
+
+#### Abrir y completar la edición
+
+1. En Cámara, pulsa el pallet para abrir **Detalles del pallet** y selecciona **Editar pallet**.
+2. En Patio o Bodega 2, pulsa el **lápiz** de la fila correspondiente.
+3. Comprueba el código de lote que aparece en **Editar pallet (ID del lote)** y el **ID Pallet** del detalle o la fila.
+4. Selecciona **Solo pallet #…** para corregir uno o **Todo el lote** para aplicar los mismos valores a todos los pallets disponibles del lote. La segunda opción indica cuántos pallets afectará.
+5. Corrige los campos necesarios:
+
+| Campo | Qué puedes cambiar |
+|---|---|
+| Cerveza | En **Todo el lote**, selecciona un tipo activo para todos sus pallets. No se cambia desde **Solo pallet**. |
+| Envase | Selecciona un tipo activo y compatible con la posición que ocupa. |
+| Cantidad | Un número entero entre 1 y 60 cajas o barriles. |
+| Fecha de envase | Se puede corregir por pallet, o aplicar una misma fecha a todo el lote; no se permiten fechas futuras. El vencimiento se ajusta por la misma cantidad de días. |
+| Vencimiento | No aparece como campo de edición. Al corregir la cerveza del lote, se recalcula según la fecha de envase de cada pallet y la vida útil de la cerveza seleccionada. |
+| Nota de calidad | Observación opcional, de hasta 2000 caracteres. En **Todo el lote**, se agrega a cada pallet. |
+
+**Alcance:** un lote tiene una sola cerveza. **Solo pallet** conserva esa cerveza
+y cambia únicamente los datos propios del pallet seleccionado. **Todo el lote**
+establece los valores del formulario en todos sus pallets, incluso si antes
+tenían cantidades, envases o fechas diferentes. Esta opción solo está disponible
+cuando todos los pallets del lote están en Cámara, Patio o Bodega 2. Los pallets
+del mismo lote pueden tener fechas de envase distintas. El ID del lote
+se modifica ni aparece como campo del formulario. El estado y la ubicación se conservan; los
+movimientos dentro de cámara se realizan con **Reorganizar**. Las imágenes siguen
+sin guardarse.
+
+#### Confirmar o cancelar
+
+1. Pulsa **Guardar cambios**. Se cierra el formulario y se abre una ventana de confirmación independiente.
+2. Revisa si la confirmación indica **pallet #…** o **todos los pallets del lote**, junto con los valores que se aplicarán.
+3. Pulsa **Aceptar** para guardar o **Cancelar** para volver al formulario sin perder lo escrito.
+4. Espera el mensaje de guardado y revisa la tabla o el detalle actualizado. Cerrar el formulario sin aceptar no aplica cambios.
+
+#### Devolver un pallet a Patio
+
+En la cámara, abre el detalle del pallet, pulsa **Volver a Patio** y revisa el ID y el lote. Selecciona **Aceptar** para confirmar o **Cancelar** para mantenerlo en cámara. El traslado conserva sus notas y registra el movimiento; si estaba en una torre, los niveles restantes se ordenan.
+
+#### Consultar detalles y agregar una nota en Patio o Bodega 2
+
+En la tabla de la ubicación, pulsa el icono de ojo de la fila. El panel muestra el pallet, sus fechas de envasado y vencimiento, y el indicador Óptimo, Preventivo o Crítico calculado con los mismos criterios que Cámara. Para registrar una observación, pulsa **Agregar nota de calidad**, escribe el texto y selecciona **Guardar nueva nota**. La nota aparece en el historial del pallet. Cierra el detalle con la **X** o la tecla **Esc**.
+
+#### Eliminar un pallet en Patio
+
+En Patio, busca la fila y pulsa el icono de papelera de **Eliminar**. Revisa el ID y el lote y confirma con **Aceptar**, o pulsa **Cancelar**. La eliminación es permanente y conserva el lote y los demás pallets. Si el pallet tiene movimientos, la eliminación se bloquea para conservar su historial. Sus notas se copian a la auditoría, y sus alertas se conservan desvinculadas del pallet; la auditoría conserva la asociación original.
+
+#### Reorganizar la cámara
+
+1. En **Vista de Cámara**, pulsa **Reorganizar**.
+2. Arrastra un pallet a un destino habilitado, o pulsa primero el pallet y después el destino.
+3. Revisa la previsualización. Las latas ocupan nivel 1 sin apilar; los barriles respetan la capacidad y las zonas habilitadas.
+4. Pulsa el botón verde **Guardar cambios**, revisa los movimientos y pulsa **Aceptar**.
+5. Si intentas **Salir de Reorganizar** o cambiar de sección mediante el menú con movimientos pendientes, elige:
+   - **Cancelar:** continuar reorganizando sin guardar ni descartar.
+   - **Descartar cambios:** eliminar la previsualización y continuar la salida solicitada.
+   - **Aceptar:** guardar los movimientos y continuar la salida solicitada.
+
+**Resultado esperado:** el sistema conserva toda la reorganización confirmada.
+Si un movimiento falla o alguien cambió la cámara mientras la reorganizabas, no
+se confirma un guardado parcial.
+
+#### Resolver problemas
+
+| Situación | Qué hacer |
+|---|---|
+| El pallet cambió mientras lo editabas | Cierra y abre nuevamente la edición; revisa los datos actuales antes de repetir la corrección. |
+| El envase no corresponde a la posición | Reorganiza primero a una zona compatible; no fuerces un envase en una zona exclusiva de otro tipo. |
+| El apilamiento no permite el cambio | Respeta la capacidad y evita mezclar latas con pallets apilados. |
+| El formulario muestra un error | Corrige el campo indicado; los datos introducidos permanecen disponibles. |
+| No aparece Editar o Reorganizar | Comprueba que tu cuenta activa corresponda a Jefe de planta o Calidad. |
+
+**Comprobación (26-10-2026):** pruebas MySQL de edición individual y masiva,
+aislamiento de los cambios individuales, corrección de la cerveza en todo el lote,
+rechazo de revisiones desactualizadas y reglas de cámara; comprobación de tipos del frontend. Las
+pruebas de guardado y reorganización revierten todos sus datos temporales.
 
 ---
 
@@ -835,7 +924,7 @@ Cuando el límite del estilo ya se cumplió, el lote aparece en **Crítico** con
 ### 6.5. Filtrar y actuar sobre un lote
 
 1. Para concentrarte en lo urgente, pulsa la pestaña **Crítico**. La lista muestra solo los lotes de ese nivel; el número de la pestaña indica cuántos coinciden.
-2. Para ubicar físicamente un lote, pulsa **Ver en Cámara**: se abre la **Vista de Cámara** con el panel **Detalles del Lote**, donde ves la criticidad, las horas restantes, el ID de lote, el estilo, la cantidad, el envase, la fecha de envasado y el historial de notas. En una torre, verifica también el nivel.
+2. Para ubicar físicamente un lote, pulsa **Ver en Cámara**: se abre la **Vista de Cámara** con el panel **Detalles del pallet**, donde ves la criticidad, los días restantes, el ID de lote, el estilo, la cantidad, el envase, la fecha de envasado y el historial de notas. En una torre, verifica también el nivel.
 3. Para registrar su salida, pulsa **Despachar** (o **Registrar Despacho** desde el detalle) y sigue el [capítulo de despacho](#despachos). Al despachar, el sistema avisa si quedan lotes más antiguos del mismo estilo en cámara.
 
 **Resultado esperado:** acotas la lista al nivel que necesitas y pasas a ubicar o despachar el lote correcto.
