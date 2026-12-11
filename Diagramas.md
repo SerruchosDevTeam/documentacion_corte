@@ -50,6 +50,6 @@ Cada sección contiene la visualización del diagrama, una breve descripción t�
 Un diagrama por historia de usuario, en la carpeta [Diagramas/Diagramas de Secuencia](Diagramas/Diagramas%20de%20Secuencia).
 
 * **Sprint 1** (nombre con el código antiguo US; equivalencia HU entre paréntesis): US-01 (HU-01), US-02 (HU-02), US-04 (HU-03), US-09 (HU-06), US-15 (HU-10), US-18 (HU-11) y US-21 (HU-14).
-* **Sprint 2:** `Gestion_Ingresos_Patio[HU-09]` y `Detalle_Lote_y_Busqueda[HU-08]` (fuente Mermaid en `.mmd`; pendiente exportarlo a imagen).
+* **Sprint 2:** `Gestion_Ingresos_Patio[HU-09]` y `Detalle_Lote_y_Busqueda[HU-08]` (imagen PNG en la carpeta; la fuente Mermaid de HU-08 está en `.mmd`).
 
 Convención: `Nombre[HU-XX]`, subido al repo y adjunto a la tarjeta de Trello.
