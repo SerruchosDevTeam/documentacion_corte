@@ -4,7 +4,7 @@
 
 **Edición:** 2.0 · **Fecha:** 7 de diciembre de 2026
 
-**Aplicación documentada:** HU-08 (sección 4.9): frontend `4711cd3` y backend `75547f1`, rama `hu-08-detalle-lote`. HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
+**Aplicación documentada:** HU-08 (sección 4.9): frontend `2c33e12` y backend `86442cd` (main, con HU-09 integrada). HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
 
 Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida y la configuración de parámetros. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
 
@@ -788,7 +788,7 @@ Solo existe el ingreso manual: no hay carga de archivos.
 
 1. En **Patio**, pulsa **Nuevo ingreso**.
 2. Elige **Un pallet** o **Varios pallets**, el estilo de cerveza y el envase. Cada envase muestra su máximo por pallet.
-3. Completa el **ID de lote** con el formato **AA-001 a AA-999** del año actual (por ejemplo, 26-912), la **fecha de envasado** (hoy o una fecha anterior), la **cantidad** y, si corresponde, la **nota de calidad** de hasta 1.000 caracteres.
+3. Completa el **ID de lote** con el formato **AA-001 a AA-999** (por ejemplo, 26-912). El año (AA) lo escribes tú: puede ser el actual o uno anterior, por ejemplo un lote envasado en diciembre e ingresado en enero, pero no uno futuro, la **fecha de envasado** (hoy o una fecha anterior), la **cantidad** y, si corresponde, la **nota de calidad** de hasta 1.000 caracteres.
 4. Pulsa **Confirmar ingresos**. Aparece «N pallet(s) registrado(s) en Patio.» y las filas nuevas en la tabla, en estado **En patio**.
 
 El procedimiento completo del formulario está en la [sección 3.7](#ingreso-masivo).
@@ -831,7 +831,7 @@ Si alguien guardó un cambio en el mismo pallet (o en la misma nota) mientras t�
 | «La cantidad debe estar entre 1 y N para (envase).» | Ingresa una cantidad dentro del máximo del envase elegido. |
 | «La fecha de envase no puede ser futura.» | Elige hoy o una fecha anterior. |
 | «La nota puede tener hasta 1000 caracteres.» | Acorta la nota. |
-| «El ID de lote debe tener el formato AA-001 a AA-999 del año actual.» | Escribe el código con el año actual, por ejemplo 26-912. |
+| «El ID de lote debe tener el formato AA-001 a AA-999, con un año que no sea futuro.» | Escribe el código con dos dígitos de año, un guion y tres dígitos (001 a 999), por ejemplo 26-912. El año no puede ser posterior al actual. |
 | «El pallet cambió mientras lo editabas…» | Cierra y abre la edición de nuevo (ver arriba). |
 | «Solo puedes editar pallets disponibles en Cámara, Patio o Bodega 2.» | El pallet ya no está disponible (por ejemplo, fue eliminado). |
 | Error al guardar o al eliminar | No se pierde ni cambia nada. Revisa la conexión y repite la acción; si persiste, avisa al responsable. |
@@ -1590,7 +1590,7 @@ Solicitar después a una persona ajena a la redacción que complete el recorrido
 
 **Historia:** HU-08 — Detalle extendido del lote y búsqueda de lote (Trello, checklist «Criterios de Aceptación (PO)»).
 
-**Fecha:** 07-12-2026 · **Edición del manual:** 2.0. Se contrastó la sección 4.9 con el código de la rama `hu-08-detalle-lote` (frontend `4711cd3`, backend `75547f1`) y con la ejecución de QA en un entorno local con datos de prueba.
+**Fecha:** 07-12-2026 · **Edición del manual:** 2.0. Se contrastó la sección 4.9 con el código de `main` (frontend `2c33e12`, backend `86442cd`, con HU-09 ya integrada) y con la ejecución de QA en un entorno local con datos de prueba. Las evidencias de los 13 casos están en la planilla «Casos de prueba QA Sprint 2» (lista Recursos de Trello).
 
 #### Comprobaciones (QA)
 
@@ -1599,22 +1599,23 @@ Casos de la planilla `CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestaña HU-08:
 | Caso | Criterio | Resultado |
 |---|---|---|
 | HU08-CP-01 | CA-01 datos del detalle | Aprobado (02-12-2026) |
-| HU08-CP-02 | CA-02 fecha de envasado y vencimiento | Aprobado (02-12-2026) |
-| HU08-CP-03 | CA-07 búsqueda por código completo | Aprobado (02-12-2026) |
+| HU08-CP-02 | CA-02 fecha de envasado y vencimiento | Aprobado (07-12-2026, re-ejecutado en main) |
+| HU08-CP-03 | CA-07 búsqueda por código completo | Aprobado (07-12-2026, re-ejecutado en main) |
 | HU08-CP-04 | CA-11 error de carga y Reintentar | Aprobado (02-12-2026) |
-| HU08-CP-05 | CA-03 historial del más reciente al más antiguo | Aprobado (02-12-2026) |
+| HU08-CP-05 | CA-03 historial del más reciente al más antiguo | Aprobado (07-12-2026, re-ejecutado en main) |
 | HU08-CP-06 | CA-03 historial para todos los cargos | Falló el 02-12 (Reparto sin historial); aprobado en la re-prueba del 07-12-2026 |
 | HU08-CP-07 | CA-04 «Sin movimientos registrados» | Aprobado (02-12-2026) |
-| HU08-CP-08 | CA-05 pallets activos y despachados del lote | **Bloqueado:** depende de HU-09 |
+| HU08-CP-08 | CA-05 pallets activos y despachados del lote | Bloqueado el 02-12 (dependía de HU-09); aprobado el 07-12-2026 con HU-09 integrada (lote 26-801: 2 pallets En Cámara y 1 Despachado) |
 | HU08-CP-09 | CA-05 sin pallets eliminados | Falló el 02-12 (eliminados visibles); aprobado en la re-prueba del 07-12-2026 |
 | HU08-CP-10 | CA-06 abrir otro pallet del lote | Aprobado (02-12-2026) |
-| HU08-CP-11 | CA-08 búsqueda parcial y sin mayúsculas | Aprobado (02-12-2026) |
-| HU08-CP-12 | CA-09 lote inexistente y campo vacío | Aprobado (02-12-2026) |
+| HU08-CP-11 | CA-08 búsqueda parcial y sin mayúsculas | Aprobado (07-12-2026, re-ejecutado en main) |
+| HU08-CP-12 | CA-09 lote inexistente y campo vacío | Aprobado (07-12-2026, re-ejecutado en main) |
 | HU08-CP-13 | CA-10 Limpiar | Aprobado (02-12-2026) |
 
 #### Límites de la versión documentada
 
-- La lista de pallets del lote con un pallet despachado (CP-08) se vuelve a probar cuando se integre HU-09.
+- La lista de pallets del lote con un pallet despachado (CP-08) se probó el 07-12-2026 con HU-09 integrada.
+- En CP-06 no se probó el cargo Ayudante: no hay cuentas con ese cargo en la base de QA.
 - La búsqueda solo considera los pallets En Cámara de esta cámara. Un lote inexistente y uno que está solo en Patio muestran el mismo mensaje (observación de QA en CP-12; es el comportamiento acordado).
 - QA observó en CP-01 que el panel de detalle puede quedar estrecho con las secciones nuevas. No bloquea.
 
@@ -1639,22 +1640,22 @@ Casos de la planilla `CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestaña HU-09:
 
 | Caso | Criterio | Resultado |
 |---|---|---|
-| HU09-CP-01 | CA-01 ingresar un pallet | Aprobado (05-12-2026) |
-| HU09-CP-02 | CA-01 y CA-14 ingresar con cada cargo | Falló el 05-12 (Personal de reparto no podía ingresar); aprobado el 10-12-2026 con Encargado de calidad, Operario/Ayudante y Personal de reparto (201 Created) |
-| HU09-CP-03 | CA-02 formato del lote | Aprobado (05-12-2026) |
-| HU09-CP-04 | CA-03 límites de cantidad, pallets y nota | Aprobado (05-12-2026) |
-| HU09-CP-05 | CA-04 solo ingreso manual | Aprobado (05-12-2026) |
-| HU09-CP-06 | CA-05 editar un pallet | Aprobado (05-12-2026); con hallazgo: se podía guardar 56 unidades de barril |
-| HU09-CP-07 | CA-06 editar el lote, con cerveza | Parcialmente aprobado el 05-12; aprobado después |
-| HU09-CP-08 | CA-07 validaciones al editar | Falló el 05-12 (cantidad no autorizada); aprobado el 10-12-2026 con el máximo por envase |
-| HU09-CP-09 | CA-08 corregir notas | Aprobado (05-12-2026) |
-| HU09-CP-10 | CA-09 edición concurrente | Aprobado (05-12-2026) |
-| HU09-CP-11 | CA-10 eliminar con baja lógica | Aprobado (05-12-2026) |
-| HU09-CP-12 | CA-11 trazabilidad de la baja | Bloqueado el 05-12; aprobado el 10-12-2026 (pallet ELIMINADO fuera del inventario, nota e historial conservados) |
-| HU09-CP-13 | CA-12 ELIMINADO oculto | Aprobado (05-12-2026) |
-| HU09-CP-14 | CA-13 cancelar la eliminación | Aprobado (05-12-2026) |
-| HU09-CP-15 | CA-14 permisos | Falló el 05-12 (un cargo sin permiso podía editar); aprobado el 10-12-2026 (403 para Operario/Ayudante y Personal de reparto) |
-| HU09-CP-16 | CA-15 mensajes de error | Aprobado (05-12-2026) |
+| HU09-CP-01 | CA-01 ingresar un pallet | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-02 | CA-01 y CA-14 ingresar con cada cargo | Falló el 05-12 (Personal de reparto no podía ingresar); aprobado el 10-12-2026 con Encargado de calidad, Operario/Ayudante y Personal de reparto (201 Created). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-03 | CA-02 formato del lote | Aprobado (05-12-2026) con la regla anterior (año fijo). El 10-12-2026 el PO cambió la regla: el año es libre hasta el actual (main: backend `5ac57f7`, frontend `7084be0`). **Pendiente de re-ejecución.** Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-04 | CA-03 límites de cantidad, pallets y nota | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-05 | CA-04 solo ingreso manual | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-06 | CA-05 editar un pallet | Aprobado (05-12-2026); con hallazgo: se podía guardar 56 unidades de barril. Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-07 | CA-06 editar el lote, con cerveza | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-08 | CA-07 validaciones al editar | Falló el 05-12 (cantidad no autorizada); aprobado el 10-12-2026 con el máximo por envase. Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-09 | CA-08 corregir notas | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-10 | CA-09 edición concurrente | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-11 | CA-10 eliminar con baja lógica | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-12 | CA-11 trazabilidad de la baja | Bloqueado el 05-12; aprobado el 10-12-2026 (pallet ELIMINADO fuera del inventario, nota e historial conservados). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-13 | CA-12 ELIMINADO oculto | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-14 | CA-13 cancelar la eliminación | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
+| HU09-CP-15 | CA-14 permisos | Falló el 05-12 (un cargo sin permiso podía editar); aprobado el 10-12-2026 (403 para Operario/Ayudante y Personal de reparto). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `d737eef` · frontend `a3976f4` (10-12-2026) |
+| HU09-CP-16 | CA-15 mensajes de error | Aprobado (05-12-2026). Rama `codex/hu-09-gestion-de-ingresos-del-patio`, backend `23c9768` · frontend `c2b0c29` (05-12-2026) |
 
 #### Límites de la versión documentada
 

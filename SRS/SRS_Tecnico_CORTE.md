@@ -200,7 +200,7 @@ Cuando una decisión contradice una HU o el código, **prevalece la decisión**.
 | ID | Decisión | Resuelve |
 |---|---|---|
 | DPO-006 | Un lote puede repartirse en **varios pallets**. Al ingresar se elige un lote existente o se crea uno nuevo | PA-020 |
-| DPO-007 | El código de lote se escribe a mano o viene de Gestión Cervecera. Formato **`AA-NNN`**: AA son los dos últimos dígitos del año de producción y NNN el número de cocción o producción (por ejemplo, `26-001`) | H-17 |
+| DPO-007 | El código de lote se escribe a mano o viene de Gestión Cervecera. Formato **`AA-NNN`**: AA son los dos últimos dígitos del año de producción y NNN el número de cocción o producción (por ejemplo, `26-001`). El año lo escribe el usuario y puede ser el actual o uno anterior (p. ej. un lote envasado en diciembre e ingresado en enero), nunca uno futuro (PO, 10-12-2026) | H-17 |
 | DPO-008 | Las latas se cuentan en **cajas**; los barriles, en **barriles**, y los petainers, por unidad | PA-013 |
 | DPO-009 | La cantidad máxima por pallet depende del **envase**, no del estilo (sea cerveza o Kombucha): **72 cajas** de latas, **16 barriles Euro**, **15 barriles Slim** y **9 petainers**. El formulario propone el máximo (pallet completo) y el operario lo baja si el pallet viene incompleto. Los valores son configurables | — |
 | DPO-010 | **Configuración manda**: estilos, envases, plazos, umbrales de alerta y cantidades se leen de Configuración, no del código | H-07 |
@@ -1626,7 +1626,7 @@ En empate, gana la primera posición recorrida.
 | Campo | Tipo | Obligatorio | Validación |
 |---|---|---|---|
 | Estilo | Lista de los estilos activos en Configuración | Sí | VAL-012. Hoy la lista es fija: Lager, IPA, Ámbar y Stout (H-07) |
-| Código de lote | Texto `AA-NNN` | Sí | VAL-010: formato `^\d{2}-\d{3}$` (año de producción y número de cocción, DPO-007). Si el lote existe, el pallet se agrega a él (RN-012); si no, se crea. Se escribe a mano o viene de Gestión Cervecera |
+| Código de lote | Texto `AA-NNN` | Sí | VAL-010: formato `^\d{2}-\d{3}$` con NNN de 001 a 999 y AA igual o anterior al año actual (año de producción y número de cocción, DPO-007). Si el lote existe, el pallet se agrega a él (RN-012); si no, se crea. Se escribe a mano o viene de Gestión Cervecera |
 | Fecha de envasado | Fecha (sin hora) | Sí | VAL-023: no futura. Se escribe a mano o viene de Gestión Cervecera (DPO-004). Si el lote ya existe, se toma la del lote |
 | Envase | Lista de los envases activos: Caja de latas, Barril Euro, Barril Slim, Petainer | Sí | VAL-012. Hoy la interfaz solo ofrece Lata y Barril |
 | Cantidad | Entero, con botones − y + | Sí | VAL-011: de 1 al máximo del envase (72 cajas, 16 Euro, 15 Slim, 9 Petainer). Por defecto, el máximo (DPO-009) |
