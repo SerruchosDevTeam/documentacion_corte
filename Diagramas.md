@@ -50,6 +50,6 @@ Cada sección contiene la visualización del diagrama, una breve descripción t�
 Un diagrama por historia de usuario, en la carpeta [Diagramas/Diagramas de Secuencia](Diagramas/Diagramas%20de%20Secuencia).
 
 * **Sprint 1** (nombre con el código antiguo US; equivalencia HU entre paréntesis): US-01 (HU-01), US-02 (HU-02), US-04 (HU-03), US-09 (HU-06), US-15 (HU-10), US-18 (HU-11) y US-21 (HU-14).
-* **Sprint 2:** `Gestion_Ingresos_Patio[HU-09]` y `Busqueda_de_lotes[HU-08]` (el diagrama oficial adjunto en la tarjeta de Trello).
+* **Sprint 2:** `Ingreso_masivo[HU-04]`, `Inventario_y_filtros[HU-07]`, `Busqueda_de_lotes[HU-08]`, `Gestion_Ingresos_Patio[HU-09]`, `Editar_pallets[HU-12]` y `Reorganizar_pallets[HU-12]`, `Advertencia_FIFO_al_mover[HU-13]`. Son los diagramas oficiales adjuntos en cada tarjeta de Trello (copiados el 12/12/2026); HU-09 es una regeneración porque el original se eliminó de la tarjeta.
 
 Convención: `Nombre[HU-XX]`, subido al repo y adjunto a la tarjeta de Trello.
