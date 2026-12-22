@@ -2,11 +2,11 @@
 
 **Cervecería Cuello Negro**
 
-**Edición:** 2.0 · **Fecha:** 7 de diciembre de 2026
+**Edición:** 2.1 · **Fecha:** 21 de diciembre de 2026
 
-**Aplicación documentada:** HU-08 (sección 4.9): frontend `2c33e12` y backend `86442cd` (main, con HU-09 integrada). HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
+**Aplicación documentada:** HU-18 (capítulo 8): frontend `f15588b` y backend `023536d` (`main`). HU-08 (sección 4.9): frontend `2c33e12` y backend `86442cd` (main, con HU-09 integrada). HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
 
-Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida y la configuración de parámetros. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
+Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida, la configuración de parámetros y la gestión de Bodega 2 con traspasos entre ubicaciones. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
 
 ## Índice
 
@@ -22,7 +22,8 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
 5. [Despacho de pallets (1 y varios) — HU-11](#despachos)
 6. [Alertas FEFO/FIFO y de vencimiento — HU-14](#alertas)
 7. [Configuración Data-Driven de parámetros — HU-10](#configuracion)
-8. [Anexo: validaciones y revisión del manual](#validaciones)
+8. [Bodega 2 y traspasos entre ubicaciones — HU-18](#bodega-2-traspasos)
+9. [Anexo: validaciones y revisión del manual](#validaciones)
    - [Validación de HU-01](#validacion-hu-01)
    - [Validación de HU-02](#validacion-hu-02)
    - [Validación de HU-03](#validacion-hu-03)
@@ -33,6 +34,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Revisión de HU-04](#validacion-hu-04)
    - [Validación de HU-08](#validacion-hu-08)
    - [Validación de HU-09](#validacion-hu-09)
+   - [Validación de HU-18](#validacion-hu-18)
 
 <a id="acceso"></a>
 
@@ -848,7 +850,7 @@ Si alguien guardó un cambio en el mismo pallet (o en la misma nota) mientras t�
 | «Solo puedes editar pallets disponibles en Cámara, Patio o Bodega 2.» | El pallet ya no está disponible (por ejemplo, fue eliminado). |
 | Error al guardar o al eliminar | No se pierde ni cambia nada. Revisa la conexión y repite la acción; si persiste, avisa al responsable. |
 
-**Control del documento:** instrucciones contrastadas con el código de HU-09 al 10-12-2026 (backend `d737eef`, frontend `a3976f4`) y con la ejecución de QA descrita en el [anexo 8.10](#validacion-hu-09).
+**Control del documento:** instrucciones contrastadas con el código de HU-09 al 10-12-2026 (backend `d737eef`, frontend `a3976f4`) y con la ejecución de QA descrita en el [anexo 9.10](#validacion-hu-09).
 
 ---
 
@@ -1230,15 +1232,160 @@ Para reasignar a una persona, usa **Usuarios** (ver el [capítulo de gestión de
 
 ---
 
+<a id="bodega-2-traspasos"></a>
+
+## 8. Bodega 2 y traspasos entre ubicaciones — HU-18
+
+Este capítulo explica cómo consultar el inventario de cajas de latas en **Bodega 2** y cómo mover stock entre **Patio**, **Cámara de frío (Bodega 1)** y **Bodega 2** usando el **Asistente de Traspasos** y los atajos rápidos. Corresponde a **HU-18 — Bodega 2 y traspasos entre ubicaciones**.
+
+### 8.1. Antes de comenzar
+
+Inicia sesión con tu cuenta activa siguiendo el [capítulo de acceso](#acceso). Lo que puedes hacer en Bodega 2 y en los traspasos depende de tu cargo:
+
+| Cargo | Consultar Bodega 2 | Realizar traspasos (botón **TRASPASOS**, atajo **Traslado** en Patio y **Devolver a Patio** en Cámara) |
+|---|:---:|:---:|
+| Jefe de Planta | Sí | Sí |
+| Encargado de calidad | Sí | Sí |
+| Operario / Ayudante | Sí | No |
+| Personal de reparto | Sí | No |
+
+Si tu cargo no tiene permiso de traspasos, podrás consultar **Bodega 2**, pero no verás el botón **TRASPASOS**, la flecha de **Traslado** en la tabla de Patio ni **Devolver a Patio** en el detalle de Cámara.
+
+**Cómo funciona Bodega 2:** a diferencia de Patio y de la Cámara de frío, **Bodega 2 no guarda pallets ni posiciones físicas**. Almacena únicamente **cajas de latas** agrupadas **por lote**:
+- Al enviar pallets de latas **hacia Bodega 2**, cada pallet se **desarma** (pasa a estado `DESARMADO`) y sus cajas se suman al stock de ese lote en Bodega 2. No se admiten barriles ni Petainer.
+- Al sacar cajas **desde Bodega 2** hacia Patio o Cámara, el sistema **arma pallets automáticamente** usando el máximo configurado para **Caja Latas** (inicialmente **72 cajas por pallet**, configurable por el Jefe de Planta en [Configuración](#configuracion)) y **sin mezclar lotes distintos** en un mismo pallet.
+
+**Resultado esperado:** conoces tu nivel de acceso y la diferencia entre almacenar por pallet (Patio y Cámara) y por cajas sueltas por lote (Bodega 2).
+
+### 8.2. Consultar el inventario de Bodega 2
+
+1. En el menú lateral, selecciona **Bodega 2**. Si solo ves iconos, pulsa la flecha del borde para desplegar los nombres.
+2. Espera a que termine **Cargando inventario de Bodega 2…**. Arriba verás tres tarjetas resumen: **Lotes con stock**, **Cajas disponibles** y **Estilos disponibles**.
+3. Revisa la tabla, que muestra: **Lote**, **Cerveza**, **Envase**, **Cajas disponibles**, **Envasado** y **Vencimiento** (con etiqueta FEFO de criticidad, días restantes y fecha).
+4. Para acotar el listado:
+   - Escribe un código de lote o estilo en **Buscar lote o estilo de cerveza…**.
+   - Filtra por estilo con **Todos los estilos**.
+   - Cambia el orden entre **Por vencimiento (FEFO)** (orden predeterminado), **Por lote** o **Por cantidad de cajas**.
+5. Si necesitas refrescar de inmediato, pulsa el botón de **Actualizar** (icono de flechas circulares). La tabla también se actualiza automáticamente cada 30 segundos.
+
+**Resultado esperado:** ves las cajas de latas disponibles por lote en Bodega 2 y su prioridad de vencimiento.
+
+### 8.3. Abrir el Asistente de Traspasos y elegir una ruta
+
+Solo para **Jefe de Planta** y **Encargado de calidad**.
+
+1. Entra a **Patio**, **Vista de Cámara** (fuera del modo Reorganizar) o **Bodega 2**.
+2. Pulsa el botón ámbar **TRASPASOS** en la esquina superior derecha.
+3. Se abre el **Asistente de Traspasos** en el **Paso 1 (Ruta)**. Arriba destaca las dos rutas que parten desde la ubicación donde estás y abajo muestra las otras cuatro:
+
+| Ruta | Qué hace | Pasos |
+|---|---|---|
+| **Patio → Cámara de frío** | Ingresa uno o varios pallets desde Patio y los ubica en el mapa 2D de Cámara. | 3 pasos (Ruta → Elegir pallets → Ubicar en mapa 2D) |
+| **Cámara de frío → Patio** | Devuelve uno o varios pallets a Patio conservando sus notas de calidad y compactando torres. | 2 pasos (Ruta → Elegir y confirmar) |
+| **Patio → Bodega 2** | Desarma pallets de cajas de latas de Patio y suma sus cajas por lote en Bodega 2. | 2 pasos (Ruta → Elegir y confirmar) |
+| **Cámara de frío → Bodega 2** | Desarma pallets de cajas de latas de Cámara y suma sus cajas por lote en Bodega 2. | 2 pasos (Ruta → Elegir y confirmar) |
+| **Bodega 2 → Patio** | Descuenta cajas por lote y arma pallets automáticos (máx. 72 cajas/lote) en Patio. | 2 pasos (Ruta → Lotes, cajas y confirmar) |
+| **Bodega 2 → Cámara de frío** | Descuenta cajas por lote, arma pallets automáticos y los ubica en el mapa 2D de Cámara. | 3 pasos (Ruta → Elegir lotes y cajas → Ubicar en mapa 2D) |
+
+4. Pulsa la tarjeta de la ruta que necesitas para pasar al Paso 2. Puedes volver atrás en cualquier momento usando **Cambiar ruta**, **Volver a selección** o haciendo clic en un paso completado de la barra superior.
+
+**Resultado esperado:** entras al paso de selección correspondiente a la ruta elegida sin haber modificado todavía el inventario.
+
+### 8.4. Traspasar pallets de Patio a Cámara de frío
+
+Tienes dos formas de iniciar este flujo:
+
+- **Varios pallets (desde el asistente):** abre **TRASPASOS** → elige **Patio → Cámara de frío**.
+  1. En el **Paso 2 (Elegir pallets)**, busca por lote, estilo, envase o `#pallet`, o filtra con **Todos**, **Lata**, **Barril** o **Petainer**.
+  2. Toca cada pallet que quieras ingresar (o usa **Elegir todos / Quitar visibles**).
+  3. Pulsa **Ubicar en mapa 2D (N)**.
+- **Atajo rápido para un pallet (desde la tabla de Patio):** en la fila del pallet, pulsa la **flecha azul** de la columna **Traslado**. El asistente se abre directo en el **Paso 3 (Ubicar en mapa 2D)** con ese pallet ya seleccionado.
+
+En el **Paso 3 (Ubicar en mapa 2D)**:
+
+1. El sistema sugiere automáticamente una celda válida según el envase y las reglas de apilado de Cámara (latas solo en nivel 1 y en zona compatible; barriles hasta 4 niveles; Petainer siempre en el nivel superior, nunca con otro pallet encima).
+2. Revisa la celda marcada en el mapa 2D. Si deseas cambiarla, toca cualquier otra celda disponible compatible.
+3. Si trasladas **un solo pallet**, pulsa **Confirmar traspaso (1)**.
+4. Si trasladas **varios pallets**, ubícalos en orden:
+   - Pulsa **Confirmar posición (X de N)** para fijar la celda del pallet activo y avanzar al siguiente.
+   - Al confirmar el último aparecerá **Todas las posiciones confirmadas (N de N)**. Si quieres corregir alguna celda antes de guardar, toca el botón de ese pallet en la barra superior.
+   - Cuando esté todo listo, pulsa **Confirmar traspaso (N)**.
+5. Espera mientras aparece **Guardando en Cámara…** hasta ver la notificación **Traspaso a Cámara completado**.
+
+**Resultado esperado:** los pallets pasan a estado **En Cámara** en las celdas elegidas, salen de Patio y dejan registro de movimiento y auditoría.
+
+### 8.5. Devolver pallets de Cámara de frío a Patio
+
+Usa esta operación para devolver pallets a Patio **sin eliminarlos** y **conservando todas sus notas de calidad**.
+
+- **Uno o varios pallets (desde el asistente):**
+  1. Abre **TRASPASOS** y selecciona **Cámara de frío → Patio**.
+  2. En el **Paso 2**, selecciona los pallets directamente en el **Mapa 2D** (el buscador resalta el lote buscado) o cambia a la pestaña **Lista**.
+  3. Revisa los chips en **Seleccionados (N)**; puedes quitar cualquiera tocando su **X** o usar **Limpiar**.
+  4. Pulsa **Confirmar traspaso (N)** y espera **Traspasando…** hasta ver **Traspaso a Patio completado**.
+- **Atajo rápido para un pallet (desde el detalle en Cámara):**
+  1. En **Vista de Cámara**, toca el pallet que deseas devolver para abrir **Detalles del pallet #N**.
+  2. En la parte inferior del panel, pulsa el botón azul **Devolver a Patio**.
+  3. Lee la confirmación **«¿Devolver el pallet #N del lote … a Patio?»** y pulsa **Confirmar devolución** (o **Cancelar**).
+
+**Resultado esperado:** cada pallet vuelve a estado **En patio** con sus notas intactas, su celda en Cámara queda libre y, si pertenecía a una torre, los niveles superiores se compactan automáticamente. En **Ingresos y Despachos** aparece como **Movimiento** (*«Traspaso desde [posición] hacia Patio»*), **no** como Despacho.
+
+### 8.6. Traspasar pallets de latas hacia Bodega 2 (desarmar pallets)
+
+1. Abre **TRASPASOS** y elige **Patio → Bodega 2** o **Cámara de frío → Bodega 2**.
+2. Lee el aviso superior: **Bodega 2 almacena solo cajas de latas**.
+   - Desde **Patio**, la lista muestra solo pallets de latas y te informa cuántos pallets de barriles/Petainer fueron omitidos.
+   - Desde **Cámara**, puedes seleccionar tocando pallets de latas en el **Mapa 2D** (si tocas un barril o Petainer, el asistente bloquea la selección con un aviso) o cambiar a **Lista**, que filtra automáticamente solo los de latas.
+3. Marca uno o varios pallets de latas. En la parte inferior verás el cuadro **Resumen de desarmado a Bodega 2**, con el total de pallets y el detalle de **+N cajas** agrupadas por lote.
+4. Pulsa **Desarmar a Bodega 2 (N)** y espera **Desarmando…** hasta la notificación **Pallets desarmados en Bodega 2**.
+
+**Resultado esperado:** los pallets pasan a estado **DESARMADO** (salen de Patio/Cámara, liberan su celda y compactan la torre si correspondía) y sus cajas se suman inmediatamente al stock de su lote en **Bodega 2**. La acción queda registrada en movimientos y auditoría.
+
+### 8.7. Traspasar cajas desde Bodega 2 hacia Patio o Cámara (armar pallets)
+
+1. Abre **TRASPASOS** y elige **Bodega 2 → Patio** o **Bodega 2 → Cámara de frío**.
+2. En el **Paso 2**, busca los lotes disponibles en Bodega 2 e indica cuántas cajas sacar de cada uno. Puedes escribir el número directamente o usar los botones táctiles: **−10**, **−1**, **+1**, **+10**, **+1 pallet (+72)**, **Todo (N)** o **0**.
+3. Revisa la tarjeta verde superior **Vista previa de pallets a generar**:
+   - El sistema calcula el armado automático según el tope de **Caja Latas** (inicialmente 72 cajas/pallet). Por ejemplo, **105 cajas** de un lote generan **1 pallet de 72 cajas + 1 pallet de 33 cajas**.
+   - **Nunca se mezclan lotes distintos** en un mismo pallet: si eliges cajas de dos lotes, cada lote genera sus propios pallets.
+   - Si pides más cajas de las disponibles en un lote, la fila se marca en rojo con el mensaje de stock insuficiente y el botón para continuar permanece deshabilitado.
+4. Según el destino elegido:
+   - **Hacia Patio:** pulsa **Armar hacia Patio (N pallets)** y espera **Armando pallets…**.
+   - **Hacia Cámara de frío:** pulsa **Ubicar en mapa 2D (N)**. En el **Paso 3**, cada pallet generado de latas recibe una celda sugerida en nivel 1 (no se permiten celdas repetidas). Cambia cualquier celda tocando otra disponible, confirma una por una con **Confirmar posición (X de N)** si se armaron varios pallets y pulsa **Confirmar armado en Cámara (N)**.
+5. Espera la notificación **Pallets armados hacia Patio** o **Pallets armados hacia Cámara de frío**.
+
+**Resultado esperado:** las cajas se descuentan del stock de cada lote en Bodega 2 (si un lote queda en 0 cajas, deja de mostrarse en la tabla de Bodega 2), se crean los pallets nuevos en el destino con el vencimiento heredado de su lote y se registran movimiento (**Ingreso** por armado desde Bodega 2) y auditoría.
+
+### 8.8. Verificar resultados y resolver problemas
+
+Después de cualquier traspaso, comprueba el resultado en **Bodega 2**, **Patio**, **Vista de Cámara** y, si eres Jefe de Planta, en **Ingresos y Despachos** (todos los movimientos de HU-18 quedan registrados con fecha, usuario, cantidad y descripción, sin contarse como despachos).
+
+| Situación o mensaje | Qué hacer |
+|---|---|
+| No ves el botón **TRASPASOS**, la flecha de **Traslado** ni **Devolver a Patio** | Tu cargo no tiene permiso de traspasos. Solicita la operación a un **Encargado de calidad** o al **Jefe de Planta**. |
+| «Tu cargo no tiene permiso para realizar traspasos.» o «…para devolver pallets a Patio.» | El servidor validó los permisos del cargo y rechazó la acción. No uses credenciales ajenas; coordina con un cargo autorizado. |
+| «Bodega 2 almacena solo cajas de latas. El pallet #N es de …» | No es posible ingresar barriles ni Petainer a Bodega 2. Selecciónalos solo para rutas entre Patio y Cámara. |
+| «Supera el stock disponible: pediste X cajas y hay Y disponibles para el lote …» | Reduce la cantidad ingresada al máximo disponible en ese lote. Si otro usuario sacó cajas al mismo tiempo, cierra el asistente, actualiza Bodega 2 y vuelve a intentarlo. |
+| «La celda seleccionada no admite … o ya está ocupada.» | Toca otra celda resaltada como disponible en la zona compatible con el envase del pallet. |
+| «No se puede apilar sobre un Petainer…» o «El Petainer debe ubicarse en el nivel superior…» | Ubica el Petainer en el nivel superior de una torre válida o elige otra celda para apilar barriles. |
+| «La celda XY está repetida. Cada pallet de latas requiere su propia celda.» | Al armar varios pallets desde Bodega 2 hacia Cámara, asigna una celda distinta de nivel 1 a cada pallet. |
+| «El pallet #N ya no está disponible en Patio / la cámara. Actualiza la pantalla.» | Otro usuario movió, despachó o eliminó ese pallet mientras preparabas el traspaso. Cierra el asistente, pulsa **Actualizar** y vuelve a seleccionar los pallets vigentes. |
+| «Bodega 2 no está configurada…» / «El Patio no está configurado.» | Avisa al responsable técnico para verificar la configuración de bodegas en la base de datos. |
+| Quieres cancelar antes de guardar | Pulsa **Cancelar** o la tecla **Esc** antes de confirmar: no se modifica ningún dato. Después de confirmar, el cambio ya está guardado (un traspaso Patio ↔ Cámara puede revertirse con la ruta inversa; un desarmado en Bodega 2 se revierte armando pallets nuevos desde Bodega 2). |
+
+**Control del documento:** capítulo redactado y contrastado contra el código vigente de HU-18 al 21-12-2026 (`frontend_corte` `f15588b`, `backend_corte` `023536d`) y sus pruebas automatizadas descritas en el [anexo 9.11](#validacion-hu-18).
+
+---
+
 <a id="validaciones"></a>
 
-## 8. Anexo: validaciones y revisión del manual
+## 9. Anexo: validaciones y revisión del manual
 
 Este anexo conserva las comprobaciones realizadas, las diferencias observadas y las pautas pendientes de revisión con un compañero. Está dirigido al equipo que mantiene el manual; no es necesario seguirlo para operar la aplicación.
 
 <a id="validacion-hu-01"></a>
 
-### 8.1. Validación de HU-01
+### 9.1. Validación de HU-01
 
 **Fecha de comprobación:** 28-09-2026 · **Edición comprobada:** 1.0
 
@@ -1295,7 +1442,7 @@ Entregar el capítulo a una persona con una cuenta de prueba asignada. Solicitar
 
 <a id="validacion-hu-02"></a>
 
-### 8.2. Validación de HU-02
+### 9.2. Validación de HU-02
 
 **Historia:** [HU-02 — Gestión de usuarios, roles y permisos (3 SP)](https://trello.com/c/6ND3asV2).
 
@@ -1355,7 +1502,7 @@ En un entorno de prueba con cuentas desechables y al menos un jefe activo, entre
 
 <a id="validacion-hu-03"></a>
 
-### 8.3. Validación de HU-03
+### 9.3. Validación de HU-03
 
 **Fecha de comprobación:** 28-09-2026 · **Edición comprobada:** 1.0
 
@@ -1406,7 +1553,7 @@ Criterio de aceptación: la persona completa el recorrido sin instrucciones adic
 
 <a id="validacion-hu-06"></a>
 
-### 8.4. Validación de HU-06
+### 9.4. Validación de HU-06
 
 **Historia:** [HU-06 — Gemelo Digital 2D — Bodega 1](https://trello.com/c/bUMsBE5E).
 
@@ -1444,7 +1591,7 @@ Solicitar que, usando solo el capítulo 4, entre a la cámara, distinga pallets 
 
 <a id="validacion-hu-11"></a>
 
-### 8.5. Validación de HU-11
+### 9.5. Validación de HU-11
 
 **Historia:** [HU-11 — Despacho de pallets (1 y varios) (5 SP)](https://trello.com/c/3jhBa3jN).
 
@@ -1520,7 +1667,7 @@ En un entorno de pruebas aislado, preparar pallets de lata y barril, al menos do
 
 <a id="validacion-hu-14"></a>
 
-### 8.6. Validación de HU-14 — pendiente
+### 9.6. Validación de HU-14 — pendiente
 
 **Historia:** HU-14 — Alertas FEFO/FIFO y de vencimiento (5 SP).
 
@@ -1546,7 +1693,7 @@ Entregar el capítulo 6 y solicitar: «Consulta el resumen del Panel principal y
 
 <a id="validacion-hu-10"></a>
 
-### 8.7. Validación de HU-10 — pendiente
+### 9.7. Validación de HU-10 — pendiente
 
 **Historia:** HU-10 — Configuración Data-Driven de parámetros (5 SP).
 
@@ -1574,7 +1721,7 @@ Entregar el capítulo 7 y solicitar: «Abre Configuración, agrega un estilo de 
 
 <a id="validacion-hu-04"></a>
 
-### 8.8. Revisión de HU-04 — ingreso masivo a Patio
+### 9.8. Revisión de HU-04 — ingreso masivo a Patio
 
 **Historia:** [HU-04 — Ingreso masivo](https://trello.com/c/ZSnLfp7P), ubicada en **In progress** al 20-10-2026. El checklist de desarrollo de la tarjeta figura completado, pero la validación del Product Owner y la prueba formal del flujo siguen pendientes en Trello.
 
@@ -1599,7 +1746,7 @@ Solicitar después a una persona ajena a la redacción que complete el recorrido
 
 <a id="validacion-hu-08"></a>
 
-### 8.9. Validación de HU-08
+### 9.9. Validación de HU-08
 
 **Historia:** HU-08 — Detalle extendido del lote y búsqueda de lote (Trello, checklist «Criterios de Aceptación (PO)»).
 
@@ -1641,7 +1788,7 @@ Entregar la sección 4.9 y una cuenta de prueba, y solicitar: «Busca el lote qu
 
 <a id="validacion-hu-09"></a>
 
-### 8.10. Validación de HU-09
+### 9.10. Validación de HU-09
 
 **Historia:** HU-09 — Gestión de ingresos del Patio (Trello, checklist «Criterios de Aceptación (PO)»).
 
@@ -1679,5 +1826,41 @@ Casos de la planilla `CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestaña HU-09:
 #### Revisión con un compañero — pendiente
 
 Entregar la sección 4.10 y una cuenta de prueba, y solicitar: «Registra un pallet con una nota, corrige su cantidad, corrige la nota y elimínalo, usando solo el manual».
+
+**Revisor, fecha y observaciones:** pendientes.
+
+<a id="validacion-hu-18"></a>
+
+### 9.11. Validación de HU-18
+
+**Historia:** HU-18 — Bodega 2 y traspasos entre ubicaciones.
+
+**Fecha:** 21-12-2026 · **Edición del manual:** 2.1. Se contrastó el capítulo 8 contra el código de `main` (`frontend_corte` `f15588b`, `backend_corte` `023536d`) y contra las pruebas automatizadas del backend (`npm test`: 74/74 pruebas unitarias/de servicio aprobadas) y el build de producción del frontend (`next build`: 17/17 rutas compiladas).
+
+#### Comprobaciones automatizadas contrastadas
+
+| Suite / Caso | Criterio verificado | Resultado |
+|---|---|---|
+| `tests/bodega2-stock.test.ts` | CA-01 / CA-02: inventario de Bodega 2 por lote, vencimiento, tope configurado de Caja Latas, fallback de 72 cajas y rechazo a usuarios inactivos | Aprobado (21-12-2026) |
+| `tests/bodega-2-sql.test.ts` | Migración idempotente: estado `DESARMADO` y tabla `stock_bodega_2` | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | CA-01: rechazo 400 a barriles y Petainer hacia Bodega 2 | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | CA-04: traspaso Patio → Cámara ubica pallets y registra Movimiento + Auditoría | Aprobado (21-12-2026) |
+| `tests/pallet-patio.test.ts` | CA-04b: devolver de Cámara a Patio exige Jefe de Planta o Encargado de calidad, compacta torre y registra Movimiento + Auditoría | Aprobado (21-12-2026) |
+| `tests/actividad-edicion.test.ts` | CA-04b: devolver a Patio aparece como Movimiento (traspaso) y no como Despacho | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | CA-05: los 4 endpoints de traspasos rechazan con 403 a Ayudante y Personal de reparto | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | CA-06: desarmar pallet de latas desde Cámara a Bodega 2 suma cajas al lote y registra auditoría | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | CA-07 / CA-08 / CA-11: armado automático de 105 cajas en pallets de 72 y 33 sin mezclar lotes y descuento de stock en Bodega 2 | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | CA-10: bloqueo 409 si la cantidad solicitada supera el stock disponible en Bodega 2 | Aprobado (21-12-2026) |
+| `tests/traspasos.test.ts` | Bodega 2 → Cámara rechaza celdas repetidas y acepta celdas válidas de latas en nivel 1 | Aprobado (21-12-2026) |
+
+#### Límites de la versión documentada
+
+- El tope de armado automático se obtiene del envase de cajas de latas en **Configuración** (72 cajas por defecto si el envase no existe). Si el Jefe de Planta lo cambia, el asistente aplica el nuevo máximo sin reiniciar.
+- Las capturas de pantalla de la interfaz de Bodega 2 y del Asistente de Traspasos quedan pendientes de incorporar en `Manuales/imagenes/hu-18/`.
+- Las pruebas automatizadas validan las reglas con base simulada; queda pendiente la verificación visual de extremo a extremo sobre el servidor desplegado con un compañero.
+
+#### Revisión con un compañero — pendiente
+
+Entregar el capítulo 8 y una cuenta de prueba con cargo **Encargado de calidad** o **Jefe de Planta**, y solicitar: «Consulta Bodega 2, desarma un pallet de latas desde Patio hacia Bodega 2, vuelve a armar 105 cajas hacia Patio comprobando la vista previa de 72 + 33, ingresa un pallet de Patio a Cámara en el mapa 2D y devuélvelo a Patio con el atajo del detalle, usando solo el manual».
 
 **Revisor, fecha y observaciones:** pendientes.
