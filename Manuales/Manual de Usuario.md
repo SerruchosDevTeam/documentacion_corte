@@ -2,11 +2,11 @@
 
 **Cervecería Cuello Negro**
 
-**Edición:** 2.1 · **Fecha:** 21 de diciembre de 2026
+**Edición:** 2.3 · **Fecha:** 29 de diciembre de 2026
 
-**Aplicación documentada:** HU-18 (capítulo 8): frontend `f15588b` y backend `023536d` (`main`). HU-08 (sección 4.9): frontend `2c33e12` y backend `86442cd` (main, con HU-09 integrada). HU-11: frontend 0.1.0 (`952dfde`) y backend 1.0.0 (`bf5a1d7`). HU-02: frontend 0.1.0 (`6ca4992`) y backend 1.0.0 (`152596b`). Base de los capítulos anteriores: frontend 0.1.0 (`3d21cc3`) y backend 1.0.0 (`abb434f`). HU-12 incorpora edición por pallet y reorganización en la rama local `codex/hu-12-editar-reorganizar` al 26-10-2026. HU-04 describe el flujo de ingreso masivo a Patio disponible al 20-10-2026. Los capítulos de HU-14 (alertas) y HU-10 (configuración) se redactaron a partir del SRS Técnico v0.3 y de las pantallas de la versión documentada; su verificación contra el código queda pendiente en el anexo. Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
+**Aplicación documentada:** Actualización de cierre Sprint 2 (`fix/organizar-deshacer-y-alertas-fifo`, PR #17 backend `1e80a81` y PR #31 frontend `25b146a`): incorpora **Deshacer paso** y **Elegir otra posición** en Organizar (HU-15), advertencia modal **FIFO (HU-13)** y pop-up **Movimiento no permitido** en Mover pallets (HU-12), pantalla **Alertas** unificada (vencimiento 7/14 días, **Fuera de frío · Patio** y **Stock mínimo/máximo en pallets** por estilo, envase o ambos, filtrables por nivel de riesgo), **Permisos de usuarios** editables con 8 permisos granulares, creación de cargos con recálculo automático de sesiones (HU-02 / HU-10), actualización inmediata de máximos por envase en formularios/traspasos y rediseño compacto del Panel Principal y Mapa de Cámara. Base integrada previa: HU-05 y HU-15 (`ff97865` / `8e98241`), HU-18 (`f15588b` / `023536d`), HU-08 (`2c33e12` / `86442cd`), HU-11 (`952dfde` / `bf5a1d7`), HU-02 (`6ca4992` / `152596b`). Las verificaciones históricas conservan el alcance y la fecha indicados en el anexo.
 
-Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de alertas de prioridad de salida, la configuración de parámetros y la gestión de Bodega 2 con traspasos entre ubicaciones. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
+Este manual reúne las instrucciones de uso de la aplicación. Comienza por el acceso al sistema y continúa con la gestión de usuarios, roles y permisos, los ingresos individuales y masivos, la consulta y acomodo del mapa de Bodega 1, el despacho de uno o varios pallets, la consulta de **Alertas** (vencimiento, fuera de frío y stock mínimo/máximo), la configuración de parámetros y permisos, la gestión de Bodega 2 con traspasos entre ubicaciones y la organización guiada de la cámara con sugerencia de ubicación óptima. Las capturas usan cuentas y datos de ejemplo; no utilices esos datos para registrar producción real. Las secciones históricas conservan las limitaciones y fechas de sus comprobaciones.
 
 ## Índice
 
@@ -20,10 +20,11 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Historial del pallet, pallets del lote y búsqueda de lote — HU-08](#detalle-lote)
    - [Gestionar ingresos del Patio — HU-09](#ingresos-patio)
 5. [Despacho de pallets (1 y varios) — HU-11](#despachos)
-6. [Alertas FEFO/FIFO y de vencimiento — HU-14](#alertas)
+6. [Alertas (vencimiento, fuera de frío y stock) — HU-14](#alertas)
 7. [Configuración Data-Driven de parámetros — HU-10](#configuracion)
 8. [Bodega 2 y traspasos entre ubicaciones — HU-18](#bodega-2-traspasos)
-9. [Anexo: validaciones y revisión del manual](#validaciones)
+9. [Organización guiada de la cámara y algoritmo de ubicación óptima — HU-05 y HU-15](#organizacion-camara)
+10. [Anexo: validaciones y revisión del manual](#validaciones)
    - [Validación de HU-01](#validacion-hu-01)
    - [Validación de HU-02](#validacion-hu-02)
    - [Validación de HU-03](#validacion-hu-03)
@@ -35,6 +36,7 @@ Este manual reúne las instrucciones de uso de la aplicación. Comienza por el a
    - [Validación de HU-08](#validacion-hu-08)
    - [Validación de HU-09](#validacion-hu-09)
    - [Validación de HU-18](#validacion-hu-18)
+   - [Validación de HU-05 y HU-15](#validacion-hu-05-15)
 
 <a id="acceso"></a>
 
@@ -73,6 +75,7 @@ La siguiente tabla describe **visibilidad del menú**, no certifica todos los pe
 |---|:---:|:---:|
 | Panel principal | Sí | Sí |
 | Vista de Cámara | Sí | Sí |
+| Organizar | Sí | Sí |
 | Alertas FIFO | Sí | Sí |
 | Inventario | Sí | Sí |
 | Patio | Sí | Sí |
@@ -173,7 +176,7 @@ Las imágenes muestran la interfaz con **datos ficticios y respuestas simuladas*
 | Teléfono | Opcional; hasta 30 caracteres. |
 | Tipo de usuario * | Cargo autorizado para la cuenta. Al abrir el formulario aparece **Ayudante** como selección inicial. |
 
-3. En **Cargo y acceso**, selecciona **Tipo de usuario**. Las opciones actuales son **Jefe de plata**, **Ayudante**, **Calidad** y **Personal de reparto**. La etiqueta «Jefe de plata» tiene un error de escritura en la interfaz: corresponde a **Jefe de Planta** y concede acceso administrativo.
+3. En **Cargo y acceso**, selecciona **Tipo de usuario**. El listado se carga **dinámicamente** desde los cargos configurados en **Configuración → Permisos de usuarios** (incluye los cargos base **Jefe de Planta**, **Ayudante**, **Encargado de calidad** y **Personal de reparto**, además de cualquier cargo personalizado creado por el Jefe de Planta).
 4. Comprueba identidad, correo y cargo antes de enviar. La creación no ofrece un campo para escoger la contraseña ni un selector de estado: la cuenta nueva queda activa.
 5. Pulsa **Crear usuario** una sola vez. Durante el envío aparece **Guardando…** y los controles se bloquean.
 6. Cuando el formulario se cierre y aparezca la notificación, busca la nueva cuenta en la lista y comprueba su **Cargo** y estado **Activo**. Si el filtro estaba en Inactivo, cámbialo a Cualquiera o Activo.
@@ -210,25 +213,24 @@ Si cambias tu propio cargo y dejas de ser Jefe de Planta, puedes perder el acces
 
 El **cargo** determina los accesos asociados a la cuenta; el **estado** determina si puede iniciar sesión. Activar una cuenta no la convierte en administradora.
 
-Para consultar la referencia visual, entra a **Configuración → Permisos de usuarios**. La tabla actual muestra:
+Para consultar y administrar los permisos por cargo, entra a **Configuración → Permisos de usuarios** (ver [sección 7.6](#configuracion)). El sistema gestiona **8 permisos granulares** independientes:
 
-| Acceso mostrado en Configuración | Jefe de Planta | Ayudante | Calidad | Personal de reparto |
-|---|:---:|:---:|:---:|:---:|
-| Consultar inventario | Sí | Sí | Sí | Sí |
-| Ver cámara y alertas | Sí | Sí | Sí | Sí |
-| Ingresos y despachos | Sí | No | No | No |
-| Administrar usuarios | Sí | No | No | No |
-| Configuración | Sí | No | No | No |
+1. **Consultar inventario** (acceso a Inventario, Patio y Bodega 2).
+2. **Ver cámara y alertas** (acceso a Vista de Cámara, Organizar y Alertas).
+3. **Ingresos** (registrar ingresos de producción en Patio).
+4. **Despachos** (registrar despachos de 1 o varios pallets y gestionar la pestaña *En camión*).
+5. **Editar pallets** (editar datos de pallets/lotes y eliminar en Patio).
+6. **Traspasar pallets** (usar el botón **TRASPASOS** y *Devolver a Patio*).
+7. **Administrar usuarios** (acceso a la gestión de cuentas).
+8. **Configuración** (acceso a Configuración y Registro de actividad).
 
-**La tabla es de consulta:** las casillas, **Nuevo cargo** y **Editar** están deshabilitados. No se pueden crear cargos ni configurar permisos individuales desde ella. Para reasignar una persona, utiliza **Usuarios → lápiz → Tipo de usuario**. La tabla describe los accesos mostrados, no constituye una comprobación de autorización de todas las operaciones del sistema.
+**Edición segura y recálculo inmediato de sesiones:** en la tabla de **Permisos de usuarios**, las casillas están bloqueadas para evitar clics accidentales; las modificaciones se realizan exclusivamente mediante los botones **+ Nuevo cargo** o **Editar** de cada fila. Cuando el Jefe de Planta modifica los permisos de un cargo, el sistema indica cuántos empleados resultan afectados, guarda la auditoría y **recalcula automáticamente las sesiones activas** de esos usuarios sin reiniciar el servidor (actualizando su menú lateral, botones permitidos y redirigiéndolos al Panel Principal si perdieron acceso a la vista en la que estaban).
 
 ![Figura 2.4. Tabla de permisos por cargo en Configuración](imagenes/us-02/08-permisos.png)
 
-*Figura 2.4. Referencia de accesos por cargo; los controles de edición están deshabilitados.*
+*Figura 2.4. Referencia histórica de la tabla de permisos por cargo (en la versión actual muestra los 8 permisos granulares con edición mediante el modal «Editar» y creación con «+ Nuevo cargo»).*
 
-**Cuándo se aplica el cambio:** una vez guardado, el servidor consulta el cargo y estado actuales en cada solicitud para administrar **Usuarios** y **Configuración**, sin reiniciar el sistema. Sin embargo, el menú de una sesión ya abierta conserva el perfil anterior. Para ver el menú correspondiente al nuevo cargo, pide al colaborador que cierre sesión y vuelva a entrar. Ayudante y Calidad se muestran con el perfil de interfaz **Operario**.
-
-**Resultado esperado:** el listado muestra el cargo nuevo y, tras un nuevo inicio de sesión, la persona reconoce su menú. Si recibe acceso denegado aunque un enlace siga visible, solicita revisión del cargo; la presencia del enlace no confirma autorización. No se ha verificado en este manual la aplicación inmediata de permisos en todos los módulos.
+**Resultado esperado:** los cambios de cargo o de permisos del cargo se aplican tanto en el servidor (que responde `403` ante acciones no autorizadas) como en la interfaz de los usuarios afectados en vivo, sin necesidad de reiniciar la aplicación.
 
 ### 2.6. Desactivar una cuenta
 
@@ -609,7 +611,7 @@ La tarjeta [T-01 de «Sugerencias Listas»](https://trello.com/c/61GGClsn) recog
 | Latas en esa columna | No se ubican en ese sector del mapa documentado. | Incorporar una sección que admita pallets de latas. |
 | Otras columnas de Barriles | Mantienen la distribución descrita en este capítulo. | No se pidió añadirles una cuarta fila ni una sección para latas. |
 
-**Pendiente de definición:** la tarjeta no fija cuál será la cuarta posición (se plantea **D4** como posibilidad), si la sección de latas ocupará solo esa posición o un sector mayor, ni sus límites de apilado. Hasta que esas reglas se acuerden y el sistema muestre la nueva distribución, sigue utilizando las posiciones **visibles y habilitadas** de tu versión; no registres un pallet en una posición nueva basándote solo en esta propuesta. La figura 4.1 representa el mapa anterior al cambio.
+**Actualización en Sprint 2 (HU-05 y HU-15):** la distribución definitiva quedó implementada en el mapa oficial con coordenadas unificadas **A1–D6** y capacidad total de **47 lugares** (`37` para barriles): la columna central (`A4–D4`) opera con 4 filas (`A4`: 4 niveles, `B4`: 3, `C4`: 2 y `D4`: 2) y admite latas en emergencia desde la puerta hacia adentro (`D3 → D4 → C4 → B4 → A4`, ocupando nivel 1 sin nada encima). Consulta el detalle completo en el [capítulo 9 (HU-05 y HU-15)](#organizacion-camara).
 
 ---
 
@@ -669,20 +671,23 @@ En la tabla de la ubicación, pulsa el icono de ojo de la fila. El panel muestra
 
 En Patio, busca la fila y pulsa el icono de papelera de **Eliminar**. Revisa el ID y el lote y confirma con **Aceptar**, o pulsa **Cancelar**. La eliminación es una **baja lógica**: el pallet queda en estado **ELIMINADO**, deja de aparecer en el inventario y libera su lugar, pero no se borra del sistema. Se conservan el lote, sus notas, sus alertas y todo su historial. Es definitiva: no hay forma de restaurarlo (ver [HU-09](#ingresos-patio)).
 
-#### Reorganizar la cámara
+#### Reorganizar la cámara (botón «Mover pallets») y advertencias en vivo (HU-12 y HU-13)
 
-1. En **Vista de Cámara**, pulsa **Reorganizar**.
-2. Arrastra un pallet a un destino habilitado, o pulsa primero el pallet y después el destino.
-3. Revisa la previsualización. Las latas ocupan nivel 1 sin apilar; los barriles respetan la capacidad y las zonas habilitadas.
-4. Pulsa el botón verde **Guardar cambios**, revisa los movimientos y pulsa **Aceptar**.
-5. Si intentas **Salir de Reorganizar** o cambiar de sección mediante el menú con movimientos pendientes, elige:
-   - **Cancelar:** continuar reorganizando sin guardar ni descartar.
-   - **Descartar cambios:** eliminar la previsualización y continuar la salida solicitada.
-   - **Aceptar:** guardar los movimientos y continuar la salida solicitada.
+> **Barra superior de Vista de Cámara:** los botones de acción tienen colores diferenciados para evitar confusiones: **Organizar cámara** (ámbar), **TRASPASOS** (violeta, según permiso) y **Mover pallets** (azul). Además, el mapa 2D usa una distribución compacta (con mayor espacio visual para la columna central y la zona de barriles) y la posición **D4** respeta el máximo oficial de **2 niveles**.
 
-**Resultado esperado:** el sistema conserva toda la reorganización confirmada.
-Si un movimiento falla o alguien cambió la cámara mientras la reorganizabas, no
-se confirma un guardado parcial.
+1. En **Vista de Cámara**, pulsa **Mover pallets** (botón azul).
+2. Arrastra un pallet a un destino habilitado, o pulsa primero el pallet y después la celda destino.
+3. **Si el movimiento incumple una regla física (pop-up «Movimiento no permitido»):** cuando intentas dejar un pallet en una celda incompatible o saturada (por ejemplo, una posición bloqueada `D1`/`D5`/`D6`, una torre que ya alcanzó su tope de niveles como `D4` = 2 o barriles `4/4`, intentar apilar algo encima de una lata o de un **Petainer**, o llevar latas a zona exclusiva de barriles), se abre una ventana emergente explicando exactamente el motivo y cómo resolverlo.
+4. **Si el movimiento rompe el orden FIFO/FEFO (pop-up HU-13):** cuando apilas un pallet encima de otro que debería salir antes por vencimiento (misma celda, nivel inferior), se abre una ventana emergente modal indicando el pallet movido, los pallets que quedarían bloqueados debajo y sus fechas:
+   - **Cancelar** (foco por defecto o tecla `Esc`): cancela solo ese traslado sin perder los demás cambios pendientes.
+   - **Mover de todos modos:** aplica el traslado a la previsualización y, al guardar, deja constancia en auditoría (`MOVER_FUERA_FIFO`).
+5. Revisa la previsualización y pulsa el botón verde **Guardar cambios**, revisa el resumen y pulsa **Aceptar**.
+6. Si intentas **Salir de Mover pallets** o cambiar de sección con movimientos pendientes, elige:
+   - **Cancelar:** continuar moviendo pallets sin guardar ni descartar.
+   - **Descartar cambios:** eliminar la previsualización y salir.
+   - **Aceptar:** guardar los movimientos y salir.
+
+**Resultado esperado:** el sistema conserva toda la reorganización confirmada de forma atómica. Si un movimiento falla o alguien cambió la cámara mientras trabajabas, no se confirma un guardado parcial.
 
 #### Resolver problemas
 
@@ -850,7 +855,7 @@ Si alguien guardó un cambio en el mismo pallet (o en la misma nota) mientras t�
 | «Solo puedes editar pallets disponibles en Cámara, Patio o Bodega 2.» | El pallet ya no está disponible (por ejemplo, fue eliminado). |
 | Error al guardar o al eliminar | No se pierde ni cambia nada. Revisa la conexión y repite la acción; si persiste, avisa al responsable. |
 
-**Control del documento:** instrucciones contrastadas con el código de HU-09 al 10-12-2026 (backend `d737eef`, frontend `a3976f4`) y con la ejecución de QA descrita en el [anexo 9.10](#validacion-hu-09).
+**Control del documento:** instrucciones contrastadas con el código de HU-09 al 10-12-2026 (backend `d737eef`, frontend `a3976f4`) y con la ejecución de QA descrita en el [anexo 10.10](#validacion-hu-09).
 
 ---
 
@@ -1024,94 +1029,98 @@ Antes de enviar, **Cancelar** cierra el formulario individual; en el múltiple t
 
 <a id="alertas"></a>
 
-## 6. Alertas FEFO/FIFO y de vencimiento — HU-14
+## 6. Alertas (vencimiento, fuera de frío y stock) — HU-14
 
-Este capítulo explica cómo consultar la prioridad de salida de los lotes para despachar a tiempo y en el orden correcto. Corresponde a [HU-14 — Alertas FEFO/FIFO y de vencimiento (5 SP)](https://trello.com/c/SLo6fs9N) y sirve a cualquier perfil que supervise la cámara.
+Este capítulo explica cómo supervisar todos los avisos operativos del sistema: la **prioridad de salida por vencimiento (FEFO/FIFO)** en Cámara, los **pallets fuera de frío en Patio** y las **alertas configurables de stock mínimo y máximo (en pallets)** por estilo, envase o ambos. Corresponde a [HU-14 — Alertas FEFO/FIFO y de vencimiento (5 SP)](https://trello.com/c/SLo6fs9N) junto con las reglas de stock de [HU-10](#configuracion), y sirve a cualquier cargo con el permiso **Ver cámara y alertas**.
 
 ### 6.1. Antes de comenzar
 
-Inicia sesión con tu cuenta activa siguiendo el [capítulo de acceso](#acceso). La alerta se calcula automáticamente: no necesitas registrar nada para verla. Las capturas usan datos de ejemplo; las horas, los colores y las fechas cambian con el inventario y el momento de la consulta, así que no tomes los valores de las imágenes como referencia de tu operación.
+Inicia sesión con tu cuenta activa siguiendo el [capítulo de acceso](#acceso). Todas las alertas se calculan automáticamente en tiempo real a partir del inventario de **Cámara**, **Patio** y **Bodega 2** (con la zona horaria oficial `America/Santiago`).
 
-**Qué significan los criterios:** *FIFO* («primero en entrar, primero en salir») prioriza el lote más antiguo; *FEFO* («primero en vencer, primero en salir») prioriza el que vence antes. Como la vida útil es fija por estilo, dentro de un mismo estilo ambos criterios coinciden.
+**Qué tipos de alertas evalúa el sistema:**
 
-> **Alcance de esta versión.** El requisito define dos alertas distintas: **Fuera de frío** (pallets en el patio) y **Vencimiento** (pallets en la cámara), cada una con umbrales configurables. En la versión actual, la pantalla de alertas aplica **un solo cálculo**: el tiempo transcurrido desde la **fecha de envasado** frente al **límite de horas del estilo**, y todavía no separa ambas alertas (es una funcionalidad parcial). Por eso un mismo lote puede mostrarse con una criticidad distinta en esta pantalla y en la Lista de ingresos: contrasta siempre con la fecha real del lote antes de decidir.
+1. **Vencimiento en Cámara (FEFO, regla fija):** clasifica los pallets en Cámara según sus días restantes hasta la fecha de vencimiento (fecha de envasado + vida útil del estilo).
+2. **Fuera de frío en Patio (regla fija):** controla cuánto tiempo lleva un pallet en el Patio frente al límite de horas de su envase/estilo (12 h para latas; límite configurado en Configuración para barriles y especiales).
+3. **Stock mínimo y máximo en pallets (configurable):** evalúa en vivo las reglas creadas en **Configuración → Tipos de alertas** (por estilo, envase, ambos o todo el inventario), sumando pallets en Cámara + Patio + equivalencia en pallets de las cajas en Bodega 2.
 
-**Resultado esperado:** puedes entrar al **Panel principal** y a **Alertas FIFO** desde el menú lateral.
+**Resultado esperado:** puedes entrar al **Panel principal** y a **Alertas** desde el menú lateral.
 
 ### 6.2. Ver el resumen en el Panel principal
 
 1. En el menú lateral, entra a **Panel principal**.
-2. En la fila superior de tarjetas, localiza **Alertas Críticas FIFO**: muestra cuántos lotes requieren atención inmediata. A su lado, **Porcentaje Tipo Cerveza** resume la distribución por estilo y **Stock en Tránsito** cuenta los pallets en camión.
-3. A la derecha, revisa la lista **Lotes Para Despachar**, ordenada por criticidad y tipo de cerveza. Cada fila muestra el lote y el estilo, la etiqueta de criticidad, la fecha de envasado, el tiempo restante y el estado.
+2. En la fila superior de tarjetas compactas verás:
+   - **Porcentaje Tipo Cerveza** (para Jefe de Planta, en formato compacto con gráfico de dona y leyenda de estilos) o **Capacidad de Cámara** (para los demás cargos).
+   - **Alertas Activas:** suma las alertas críticas de vencimiento FIFO en Cámara y las alertas de stock mínimo/máximo disparadas (indicando el desglose, por ejemplo `2 FIFO · 7 de stock`).
+   - **Stock en Tránsito:** cuenta los pallets actualmente en camión.
+3. A la derecha del mapa compacto de la cámara, revisa la columna **Lotes Para Despachar**: muestra primero las mini-tarjetas de **avisos de stock** disparados (al tocarlas te llevan directo a **Alertas**) y debajo los lotes en Cámara en estado Crítico o Preventivo ordenados por prioridad de salida.
 
-**Resultado esperado:** obtienes una visión rápida de cuántos lotes son críticos y cuáles deberían salir primero, sin entrar al detalle.
+**Resultado esperado:** obtienes una visión rápida de la cámara, los lotes urgentes por despachar y cualquier quiebre o exceso de stock sin necesidad de desplazarte.
 
 ![Figura 6.1. Panel principal con la tarjeta de alertas críticas y la lista de lotes para despachar](imagenes/us-21/01-dashboard.png)
 
-*Figura 6.1. Resumen de alertas en el panel. Las cantidades son de ejemplo y cambian según el inventario.*
+*Figura 6.1. Referencia histórica del Panel Principal (en la versión actual el encabezado de tarjetas es más compacto e integra alertas de stock en «Alertas Activas» y en la columna derecha).*
 
-### 6.3. Consultar el panel de Alertas FIFO
+### 6.3. Consultar la pantalla Alertas
 
-1. En el menú lateral, selecciona **Alertas FIFO**. Si el menú muestra solo iconos, despliega sus nombres con la flecha del borde.
-2. Espera a que cargue el listado, bajo el subtítulo **«Prioridad de salida por criticidad y tolerancia»**. Arriba verás los chips de resumen (por ejemplo, **19 críticos** y **0 óptimos**) y las pestañas de filtro **Todos**, **Crítico**, **Preventivo** y **Óptimo**, cada una con su conteo.
-3. Recorre las tarjetas, agrupadas por nivel. Cada una muestra:
-   - el **código de lote** y el **estilo**, con la etiqueta de criticidad (**CRÍTICO**, **PREVENTIVO** u **ÓPTIMO**);
-   - la barra **Tiempo consumido**, con el formato **horas consumidas / límite del estilo** (por ejemplo, `0h / 24h` para Lager e IPA, `0h / 72h` para Ámbar y Stout);
-   - la **posición** (fila), la **fecha de envasado** y el estado **En Cámara**;
-   - los botones **Ver en Cámara** y **Despachar**.
+1. En el menú lateral, selecciona **Alertas** (icono de triángulo de advertencia).
+2. Bajo el título **ALERTAS** y el subtítulo **«Nivel de riesgo por vencimiento, stock mínimo/máximo y pallets fuera de frío»**, verás:
+   - **Chips de resumen superior:** conteo total de elementos en estado **crítico**, **preventivo**, **óptimo**, pallets **en patio (fuera de frío)** y un acceso directo con el número de **alertas de stock** disparadas.
+   - **Pestañas de filtro:** **Todos**, **Crítico**, **Preventivo**, **Óptimo**, **Fuera de frío (Patio)** y **Stock (mín/máx)**, cada una con su conteo exacto.
+   - El botón **Seleccionar** (para despacho múltiple de pallets en Cámara; se deshabilita al visualizar las pestañas de Patio o Stock).
+3. Según el tipo de tarjeta verás:
+   - **Tarjetas de pallet en Cámara (vencimiento):** lote, estilo, envase, badge **CRÍTICO / PREVENTIVO / ÓPTIMO**, barra **Tiempo consumido** (`% · días restantes / vida útil`), posición exacta en cámara, fechas de envasado/vencimiento y acciones **Ver en Cámara** y **Despachar**.
+   - **Tarjetas de alerta de stock (mín/máx):** nombre de la regla, alcance (ej. *Kombucha · Barril Euro* o *Todos los estilos · Barril Euro*), badge de nivel de riesgo (**CRÍTICO · STOCK BAJO / SOBRESTOCK**, **PREVENTIVO · STOCK BAJO / SOBRESTOCK** u **ÓPTIMO**), barra comparativa en **pallets** (`actual vs. umbral` y diferencia), desglose por ubicación (`Cámara · Patio · Bodega 2`) y accesos directos **Ver en Inventario** e **Ir a Patio**.
+   - **Tarjetas de Patio (Fuera de frío):** lote, estilo, envase, pallet #, tiempo restante o excedido respecto al límite en horas del estilo/envase y botones **Organizar cámara** y **Ver en Patio**.
 
-**Resultado esperado:** ves la lista completa de lotes clasificados por su prioridad de salida.
+**Resultado esperado:** ves todas las alertas de vencimiento, fuera de frío y stock clasificadas de manera unificada por nivel de riesgo.
 
 ![Figura 6.2. Panel de Alertas FIFO con los chips de resumen, las pestañas de filtro y las tarjetas de lote](imagenes/us-21/02-panel-alertas.png)
 
-*Figura 6.2. Vista general de alertas con datos de ejemplo. Desplázate para ver todas las tarjetas.*
+*Figura 6.2. Referencia histórica del panel de alertas (en la versión actual el título es «Alertas» e incluye las pestañas «Fuera de frío (Patio)» y «Stock (mín/máx)»).*
 
-### 6.4. Interpretar la criticidad
+### 6.4. Interpretar los niveles de riesgo
 
-La **barra Tiempo consumido** indica cuánto del límite del estilo se ha consumido desde el envasado. El **nivel** de cada lote se asigna según las **horas restantes** (límite del estilo menos el tiempo transcurrido), con estos umbrales, que el Jefe de Planta puede configurar:
+Todas las alertas —tanto de vencimiento como de stock mínimo/máximo y Patio— comparten los mismos **3 niveles de riesgo**:
 
-| Nivel | Señal | Horas restantes |
-|---|---|---|
-| **Crítico** | Triángulo rojo · barra roja llena | Menos de 6 horas |
-| **Preventivo** | Reloj naranja · barra parcial | Entre 6 y menos de 12 horas |
-| **Óptimo** | Verde | 12 horas o más |
+| Nivel | Señal | Vencimiento en Cámara (regla fija) | Stock mínimo / máximo (en pallets) | Fuera de frío en Patio |
+|---|---|---|---|---|
+| **Crítico** | Rojo | **≤ 7 días** restantes (o ya vencido) | Stock en `0` o `≤ 50%` del mínimo; o `≥ 150%` del máximo | **≤ 2 h** restantes (o límite excedido) |
+| **Preventivo** | Ámbar | Entre **8 y 14 días** restantes | Bajo el mínimo (`> 50%`) o sobre el máximo (`< 150%`) | **≤ 6 h** restantes o `≥ 60%` consumido |
+| **Óptimo** | Verde | **> 14 días** restantes | Dentro de los límites configurados (`≥ mínimo` o `≤ máximo`) | Más de 6 h restantes y `< 60%` consumido |
 
-Cuando el límite del estilo ya se cumplió, el lote aparece en **Crítico** con **0 h restantes** y la barra completamente roja. Un nivel **Óptimo** no sustituye la comprobación del lote real, y un aviso **Crítico** no es una autorización automática de despacho: contrasta siempre con la fecha y el estado reales del lote.
+Un nivel **Óptimo** no sustituye la inspección física del producto, y un aviso **Crítico** no despacha automáticamente: contrasta siempre con la operación real en planta.
 
-> En esta base de ejemplo todos los lotes están en **Crítico** (0 preventivos y 0 óptimos), porque sus fechas de envasado superan el límite del estilo. Un lote **Preventivo** se vería con el reloj naranja y la barra parcialmente llena.
+### 6.5. Filtrar y actuar sobre una alerta
 
-### 6.5. Filtrar y actuar sobre un lote
+1. **Filtrar por riesgo:** pulsa **Crítico**, **Preventivo** u **Óptimo**. Cada pestaña muestra **tanto los pallets en Cámara como las alertas de stock** que se encuentran en ese nivel de riesgo.
+2. **Revisar solo stock o Patio:** pulsa **Stock (mín/máx)** (agrupado automáticamente en `Crítico → Preventivo → Óptimo`) o **Fuera de frío (Patio)** (ordenado por urgencia en horas restantes).
+3. **Actuar sobre un lote:** pulsa **Ver en Cámara** para abrir su detalle en el mapa, **Despachar** (o **Seleccionar** para despacho múltiple), o **Organizar cámara** en el caso de pallets en Patio para ingresarlos en orden óptimo.
 
-1. Para concentrarte en lo urgente, pulsa la pestaña **Crítico**. La lista muestra solo los lotes de ese nivel; el número de la pestaña indica cuántos coinciden.
-2. Para ubicar físicamente un lote, pulsa **Ver en Cámara**: se abre la **Vista de Cámara** con el panel **Detalles del pallet**, donde ves la criticidad, los días restantes, el ID de lote, el estilo, la cantidad, el envase, la fecha de envasado y el historial de notas. En una torre, verifica también el nivel.
-3. Para registrar su salida, pulsa **Despachar** (o **Registrar Despacho** desde el detalle) y sigue el [capítulo de despacho](#despachos). Al despachar, el sistema avisa si quedan lotes más antiguos del mismo estilo en cámara.
-
-**Resultado esperado:** acotas la lista al nivel que necesitas y pasas a ubicar o despachar el lote correcto.
+**Resultado esperado:** identificas de inmediato qué requiere acción prioritaria (por vencimiento, por horas en Patio o por quiebre/exceso de stock) y pasas directamente a la pantalla operativa correspondiente.
 
 ![Figura 6.3. Alertas filtradas por el nivel Crítico](imagenes/us-21/03-filtro-critico.png)
 
-*Figura 6.3. Filtro Crítico aplicado. La tarjeta muestra la barra de tiempo consumido, la posición, el envasado y las acciones.*
+*Figura 6.3. Filtro Crítico aplicado (en la versión actual incluye también las alertas de stock en estado crítico).*
 
 ![Figura 6.4. Panel Detalles del Lote tras pulsar Ver en Cámara](imagenes/us-21/04-detalle-lote.png)
 
-*Figura 6.4. Detalle del lote con su criticidad, información y acceso a Registrar Despacho. Consultar el detalle no cambia el estado del pallet.*
+*Figura 6.4. Detalle del lote con su criticidad, información y acceso a Registrar Despacho.*
 
 ### 6.6. Si algo no coincide
 
 | Situación | Qué hacer |
 |---|---|
-| El mismo lote aparece con distinta criticidad que en la Lista de ingresos | Es una limitación conocida de esta versión: las pantallas usan cálculos distintos (horas desde el envasado vs. días al vencimiento). Contrasta con la fecha real del lote antes de decidir. |
-| Todos los lotes aparecen en Crítico | Puede deberse a que sus fechas de envasado superan el límite del estilo. Revisa las fechas reales; no modifiques el inventario para cambiar el indicador. |
-| El panel aparece vacío o sin tarjetas | Espera la carga y vuelve a consultar. Si continúa, informa al responsable; no concluyas que no hay lotes por vencer ante un fallo de conexión. |
-| El tiempo restante parece incorrecto | Recuerda que esta versión cuenta desde el envasado. Contrasta con la fecha real del lote y comunícalo al responsable. |
-| No ves la opción "Alertas FIFO" en el menú | Solicita al responsable que revise el rol y estado de tu cuenta. |
-| Al recargar desaparece el menú | Vuelve a la dirección terminada en `/login` e inicia sesión otra vez. |
+| No ves alertas de stock en la pestaña **Stock (mín/máx)** | Verifica con el Jefe de Planta si existen reglas activas en **Configuración → Tipos de alertas**. |
+| Un pallet en Patio no aparece en Crítico/Preventivo/Óptimo de Cámara | Los pallets de Patio se monitorean en la pestaña **Fuera de frío (Patio)** (y cuentan dentro del stock total para las reglas de stock mínimo/máximo). |
+| El panel muestra error de carga | Pulsa **Reintentar** y verifica tu conexión con el servidor; no asumas ausencia de alertas ante un fallo de red. |
+| No ves la opción «Alertas» en el menú | Solicita al Jefe de Planta que revise si tu cargo tiene habilitado el permiso **Ver cámara y alertas**. |
+| Al recargar desaparece el menú | Vuelve a `/login` e inicia sesión nuevamente. |
 
-**Resultado esperado:** distingues una limitación conocida de un fallo de datos, y sabes cuándo pedir ayuda.
+**Resultado esperado:** distingues entre vencimiento, fuera de frío y stock en pallets, y sabes dónde corregir cada regla.
 
 ---
 
-**Control del documento:** capítulo redactado a partir del SRS Técnico v0.3 (RF-FIFO-01, RF-FIFO-02, RN-007, RN-008, DPO-002) y de las pantallas de Panel principal, Alertas FIFO y Vista de Cámara de la versión actual. Las capturas corresponden a un entorno de prueba con datos de ejemplo. La verificación de los pasos contra el código queda **pendiente**; su pauta se registrará en el anexo [Validación de HU-14](#validacion-hu-14). Los umbrales (6 h / 12 h) y la separación de las alertas Fuera de frío y Vencimiento corresponden al requisito; la implementación actual es parcial (un solo cálculo desde el envasado).
+**Control del documento:** capítulo actualizado y verificado contra el código al 29-12-2026 (`frontend_corte` `25b146a`, `backend_corte` `1e80a81`). Las capturas históricas del capítulo se conservan como referencia visual.
 
 ---
 
@@ -1119,116 +1128,131 @@ Cuando el límite del estilo ya se cumplió, el lote aparece en **Crítico** con
 
 ## 7. Configuración Data-Driven de parámetros — HU-10
 
-Este capítulo explica cómo revisar y ajustar los **parámetros del negocio** sin modificar el código: los **tipos de cerveza** (con su vida útil y su tiempo máximo fuera de cámara), los **tipos de envase** y los **tipos de alerta**. También incluye una tabla de **permisos por cargo** de solo consulta. Corresponde a [HU-10 — Configuración Data-Driven de parámetros (5 SP)](https://trello.com/c/fznQlWpP) y está dirigido al **Jefe de Planta**.
+Este capítulo explica cómo administrar los **parámetros del negocio** y los **permisos de cargos** sin modificar el código: **permisos de usuarios y cargos**, **tipos de envase** (con su máximo por pallet), **tipos de cerveza** (color, vida útil y tiempo máximo fuera de cámara) y **tipos de alerta de stock** (en pallets). Corresponde a [HU-10 — Configuración Data-Driven de parámetros (5 SP)](https://trello.com/c/fznQlWpP) y está dirigido al **Jefe de Planta** (o cargos con permiso **Configuración**).
 
-> **Estado de esta versión.** La configuración es la fuente de la verdad del negocio: los tipos de cerveza, envases y alertas se administran desde aquí, no desde el código. La administración de **tipos de cerveza, envase y alertas está disponible**; la tabla de **permisos por cargo es de solo consulta**; y la aplicación inmediata de algunos cambios en todos los cálculos todavía es parcial (al cambiar un valor, verifica su efecto en las pantallas correspondientes). La **temperatura fue retirada del alcance** y no aparece en esta pantalla.
+> **Estado de esta versión.** Las cuatro secciones de Configuración están **completamente operativas y con aplicación inmediata sin reiniciar**: los cambios de permisos recalculan sesiones activas en vivo, los máximos por envase se reflejan al instante en todos los formularios de ingreso, edición y traspasos (incluida Bodega 2), y las alertas de stock mínimo/máximo se evalúan automáticamente en **Alertas** y **Panel Principal**. La **temperatura fue retirada del alcance** y no aparece en esta pantalla.
 
 ### 7.1. Antes de comenzar
 
-Inicia sesión con una cuenta activa de **Jefe de Planta**, siguiendo el [capítulo de acceso](#acceso). Según la tabla de permisos de esta versión, solo el Jefe de Planta tiene acceso a Configuración. Ten claro qué vas a cambiar y por qué: estos valores afectan a todo el sistema (alertas, formularios de ingreso, cálculos de vencimiento). Las capturas usan datos de ejemplo; no modifiques la configuración real para reproducir el manual.
+Inicia sesión con una cuenta activa de **Jefe de Planta** (o un cargo que tenga asignado el permiso **Configuración**), siguiendo el [capítulo de acceso](#acceso). Ten claro qué vas a cambiar y por qué: estos valores impactan de inmediato en permisos de usuarios, formularios, traspasos, mapa de cámara y alertas.
 
-**Resultado esperado:** puedes entrar a **Configuración** desde el menú lateral. Si no aparece, solicita al responsable que revise el cargo de tu cuenta.
+**Resultado esperado:** puedes entrar a **Configuración** desde el menú lateral. Si no aparece, solicita al Jefe de Planta que revise el cargo y los permisos de tu cuenta.
 
 ### 7.2. Abrir Configuración
 
 1. En el menú lateral, selecciona **Configuración**. Si el menú muestra solo iconos, despliega sus nombres con la flecha del borde.
-2. Bajo el subtítulo **«Permisos, catálogos y tipos de alertas del sistema»**, desplázate para ver sus cuatro secciones, en este orden: **Permisos de usuarios**, **Tipos de envase**, **Tipos de cerveza** y **Tipos de alertas**.
+2. Bajo el subtítulo **«Permisos, catálogos y tipos de alertas del sistema»**, verás sus cuatro secciones: **Permisos de usuarios**, **Tipos de envase**, **Tipos de cerveza** y **Tipos de alertas**.
 
-**Resultado esperado:** ves la pantalla de Configuración con sus cuatro secciones.
+**Resultado esperado:** ves la pantalla de Configuración con sus cuatro secciones editables.
 
 ![Figura 7.1. Pantalla de Configuración: permisos y tipos de envase](imagenes/us-15/01-config-general.png)
 
-*Figura 7.1. Vista superior de Configuración con datos de ejemplo.*
+*Figura 7.1. Referencia histórica de la vista superior de Configuración.*
 
 ### 7.3. Administrar tipos de cerveza
 
-Los tipos de cerveza definen la **vida útil** (días hasta el vencimiento) y el **tiempo máximo fuera de cámara** (horas) que usan las alertas. En el ejemplo: Ámbar 120 días / 72 h, IPA 60 días / 24 h, Kombucha 45 días / 12 h, Lager 90 días / 24 h, Stout 120 días / 72 h.
+Los tipos de cerveza definen el **color** en el mapa y gráficos, la **vida útil** (días hasta el vencimiento) y el **tiempo máximo fuera de cámara** (horas) usado en Patio y en el algoritmo de Organización. En el ejemplo: Ámbar 120 días / 72 h, IPA 60 días / 24 h, Kombucha 45 días / 12 h, Lager 90 días / 24 h, Stout 120 días / 72 h.
 
-1. Ve a la sección **Tipos de cerveza**. La tabla muestra, por cada cerveza: **Cerveza**, **Vida útil**, **Máx. fuera de cámara**, **Estado** y **Editar**.
-2. Para **agregar**, pulsa **+ Nueva cerveza**. Completa **Nombre**, **Vida útil (días)** y **Máximo fuera de cámara (horas)**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
+1. Ve a la sección **Tipos de cerveza**. La tabla muestra: **Cerveza**, **Colores**, **Vida útil**, **Máx. fuera de cámara**, **Estado** y **Editar**.
+2. Para **agregar**, pulsa **+ Nueva cerveza**. Completa **Nombre**, **Color**, **Vida útil (días)** y **Máximo fuera de cámara (horas)** y pulsa **Guardar cambios**.
 3. Para **editar**, pulsa **Editar** en la fila, ajusta los valores y guarda.
 4. Para dejar de usar una cerveza sin borrar su historial, desactiva su interruptor de **Estado** (o desmarca **Registro activo** en el formulario).
 
-> El propio formulario advierte: **«Cambiar la vida útil no modifica las fechas de vencimiento de pallets ya registrados»**. El nuevo valor aplica a los ingresos futuros, no a los lotes que ya existen.
+> El propio formulario advierte: **«Cambiar la vida útil no modifica las fechas de vencimiento de pallets ya registrados»**. El nuevo valor aplica a los ingresos futuros; el color y el máximo fuera de cámara se reflejan de inmediato.
 
-**Resultado esperado:** la cerveza aparece en la tabla con sus valores y queda disponible en los formularios de ingreso y en el cálculo de alertas.
+**Resultado esperado:** la cerveza aparece en la tabla con sus valores y queda disponible al instante en formularios, mapa y cálculos de Patio/Organizar.
 
 ![Figura 7.2. Sección Tipos de cerveza con vida útil y máximo fuera de cámara](imagenes/us-15/02-estilos-lista.png)
 
-*Figura 7.2. Catálogo de cervezas. El «Máx. fuera de cámara» es el límite que usa la barra de Tiempo consumido de las alertas.*
+*Figura 7.2. Catálogo de cervezas.*
 
 ![Figura 7.3. Formulario para crear o editar una cerveza](imagenes/us-15/03-estilo-form.png)
 
-*Figura 7.3. Campos de la cerveza: nombre, vida útil, máximo fuera de cámara y registro activo.*
+*Figura 7.3. Formulario de creación o edición de una cerveza.*
 
 ### 7.4. Administrar tipos de envase
 
-Los envases disponibles en el ejemplo son **Barril Euro**, **Barril Slim**, **Caja Latas** y **Petainer**.
+Los envases base son **Barril Euro** (`16`), **Barril Slim** (`14`), **Caja Latas** (`72`) y **Petainer** (`9`).
 
 1. Ve a la sección **Tipos de envase**. La tabla muestra **Envase**, **Máx. por pallet**, **Estado** y **Editar**.
-2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre**, la **Cantidad máxima por pallet**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
+2. Para **agregar**, pulsa **+ Nuevo envase**, escribe el **Nombre** y la **Cantidad máxima por pallet** y pulsa **Guardar cambios**.
 3. Para **editar** o **activar/desactivar** un envase, usa **Editar** o el interruptor de **Estado**.
 
-La **cantidad máxima por pallet** es el límite de cajas o barriles que se acepta al ingresar o editar un pallet de ese envase (HU-09, [sección 4.10](#ingresos-patio)). Valores iniciales: Caja Latas 72, Barril Euro 16, Barril Slim 14 y Petainer 9. Si cambias el máximo, el formulario y el servidor usan el valor nuevo sin reiniciar; **los pallets ya registrados no cambian**. Solo el Jefe de Planta administra esta pantalla.
+La **cantidad máxima por pallet** se sincroniza de inmediato (sin reiniciar) con:
+- el formulario de **Nuevo ingreso** en Patio ([sección 3.7](#ingreso-masivo)),
+- la **edición de pallets y lotes** ([sección 4.8](#editar-reorganizar) y [4.10](#ingresos-patio)),
+- el **Asistente de Traspasos** y el armado automático de pallets desde **Bodega 2** ([capítulo 8](#bodega-2-traspasos)), y
+- el cálculo de equivalencia en pallets de Bodega 2 para las **alertas de stock**.
 
-**Resultado esperado:** el envase queda disponible (o inactivo) para el registro de producción.
+Los pallets ya registrados conservan su cantidad histórica.
+
+**Resultado esperado:** el envase y su tope máximo se aplican de inmediato en toda la aplicación.
 
 ![Figura 7.4. Formulario para crear o editar un envase](imagenes/us-15/04-envases.png)
 
-*Figura 7.4. Formulario de envase. La captura es anterior al campo de cantidad máxima por pallet.*
+*Figura 7.4. Referencia histórica del formulario de envase (en la versión actual incluye el campo «Cantidad máxima por pallet»).*
 
 ### 7.5. Administrar tipos de alerta
 
-Esta sección administra las **alertas de stock** (por ejemplo, stock mínimo).
+La sección **Tipos de alertas** muestra primero una franja informativa con las **reglas fijas siempre activas** (que no requieren configuración manual):
+- **Vencimiento (FEFO):** Crítico `≤ 7 días` · Preventivo `≤ 14 días` (Cámara, Alertas y Panel Principal).
+- **Orden FIFO y Patio:** pop-up modal al mover o despachar rompiendo FIFO + límite de horas fuera de frío según estilo/envase.
 
-1. Ve a la sección **Tipos de alertas** y pulsa **+ Nueva alerta** (o **Editar** sobre una existente).
-2. Completa el **Nombre**, elige el **Tipo de alerta** (por ejemplo, **Stock mínimo**), indica el **Umbral de stock (unidades)**, deja marcado **Registro activo** y pulsa **Guardar cambios**.
+Debajo se administran las **alertas configurables de stock mínimo y máximo (en pallets)**:
 
-> Esta configuración corresponde a las alertas de **stock**. Los niveles Crítico/Preventivo de las alertas **FIFO/vencimiento** no se editan aquí: dependen del **Máx. fuera de cámara** de cada cerveza (ver el [capítulo de alertas](#alertas)).
+1. Pulsa **+ Nueva alerta de stock** (o **Editar** sobre una existente).
+2. Completa el **Nombre** de la alerta.
+3. Elige el **Tipo de alerta**:
+   - **Stock mínimo (avisa si hay muy poco)**
+   - **Stock máximo (avisa si hay demasiado)**
+4. Define a qué aplica (puedes elegir uno, ambos o ninguno):
+   - **Estilo de cerveza:** `Todos los estilos` o un estilo específico (ej. *IPA*, *Stout*, *Kombucha*).
+   - **Tipo de envase:** `Todos los envases` o un envase específico (ej. *Caja Latas*, *Barril Euro*, *Barril Slim*).
+5. Ingresa el **umbral en pallets** (entero `≥ 1`). Antes de guardar, el cuadro muestra una vista previa en texto claro de la regla (por ejemplo: *«Avisará en Alertas cuando el stock activo (Cámara + Patio + Bodega 2) de IPA en Barril Euro baje de 2 pallets»*).
+6. Pulsa **Guardar cambios**. También puedes pausar o reactivar cualquier regla con su interruptor de **Estado**.
 
-**Resultado esperado:** la alerta de stock queda registrada con su umbral.
+La tabla muestra **Alerta**, **Tipo**, **Aplica a**, **Umbral (pallets)**, **Estado** y **Editar**. Los cambios impactan inmediatamente en **Alertas** (filtrables por `Crítico`, `Preventivo`, `Óptimo` y `Stock (mín/máx)`) y en el **Panel Principal**.
+
+**Resultado esperado:** la regla de stock queda activa y evaluada automáticamente en pallets sobre el stock real de Cámara, Patio y Bodega 2.
 
 ![Figura 7.5. Formulario para crear una alerta de stock](imagenes/us-15/05-umbrales.png)
 
-*Figura 7.5. Alerta de tipo Stock mínimo con su umbral en unidades.*
+*Figura 7.5. Referencia histórica del formulario de alerta (en la versión actual incluye selectores de Estilo de cerveza, Tipo de envase y umbral en pallets).*
 
-### 7.6. Consultar los permisos por cargo
+### 7.6. Administrar los permisos por cargo
 
-La primera sección, **Permisos de usuarios**, muestra qué puede hacer cada cargo. Es de **solo consulta**: su subtítulo lo indica («Solo consulta por ahora») y los botones **+ Nuevo cargo** y **Editar** están deshabilitados.
+La primera sección, **Permisos de usuarios**, permite crear cargos nuevos y configurar los **8 permisos granulares** de cada cargo:
 
-La tabla cruza cada cargo con los accesos **Consultar inventario**, **Ver cámara y alertas**, **Ingresos y despachos**, **Administrar usuarios** y **Configuración**:
+- **Consultar inventario** · **Ver cámara y alertas** · **Ingresos** · **Despachos** · **Editar pallets** · **Traspasar pallets** · **Administrar usuarios** · **Configuración**.
 
-| Cargo | Consultar inventario | Ver cámara y alertas | Ingresos y despachos | Administrar usuarios | Configuración |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Jefe de Planta | Sí | Sí | Sí | Sí | Sí |
-| Ayudante | Sí | Sí | No | No | No |
-| Calidad | Sí | Sí | No | No | No |
-| Personal de reparto | Sí | Sí | No | No | No |
+**Protección contra clics accidentales:** las casillas dentro de la tabla son de solo lectura. Para realizar cambios:
 
-Para reasignar a una persona, usa **Usuarios** (ver el [capítulo de gestión de usuarios](#usuarios)); no se editan permisos individuales desde esta tabla.
+1. **Crear un cargo nuevo:** pulsa **+ Nuevo cargo**, ingresa el nombre del cargo (ej. *Supervisor*), marca sus permisos y guarda. El cargo nuevo aparece inmediatamente disponible en el formulario de **Usuarios** ([sección 2.3](#usuarios)).
+2. **Editar permisos de un cargo existente:** pulsa **Editar** en la fila del cargo. El modal muestra cuántos usuarios pertenecen a ese cargo y te permite activar o desactivar permisos con seguridad.
+3. **Protección anti-bloqueo:** el cargo **Jefe de Planta** no puede perder los permisos **Configuración** ni **Administrar usuarios**, evitando que el sistema quede sin administrador.
+4. **Recálculo automático de sesiones:** al guardar, se registra la auditoría (`CREAR_CARGO` / `ACTUALIZAR_PERMISOS_CARGO`) y todas las sesiones abiertas de los empleados afectados se actualizan automáticamente (menú lateral, botones de acción y acceso a rutas).
 
-**Resultado esperado:** entiendes qué accesos tiene cada cargo; los controles de edición de esta sección están deshabilitados.
+**Resultado esperado:** los cargos y permisos se gestionan desde la interfaz con efecto inmediato y trazabilidad completa.
 
 ![Figura 7.6. Tabla de permisos por cargo (solo lectura)](imagenes/us-15/06-permisos.png)
 
-*Figura 7.6. Referencia de accesos por cargo; «Nuevo cargo» y «Editar» están deshabilitados.*
+*Figura 7.6. Referencia histórica de la tabla de permisos (en la versión actual muestra 8 permisos, conteo de usuarios por cargo y botones «+ Nuevo cargo» y «Editar» habilitados).*
 
 ### 7.7. Si algo no coincide
 
 | Situación | Qué hacer |
 |---|---|
-| No ves la opción "Configuración" en el menú | En esta versión solo el Jefe de Planta accede a Configuración. Solicita que revisen el cargo de tu cuenta. |
-| Cambiaste la vida útil y un lote antiguo no cambió su vencimiento | Es el comportamiento esperado: el nuevo valor aplica a ingresos futuros, no a los pallets ya registrados. |
-| No encuentras dónde fijar la cantidad por pallet de un envase | No se configura en esta pantalla; se gestiona como parámetro del sistema. Consulta al responsable técnico. |
-| Cambiaste el "Máx. fuera de cámara" y las alertas no cambian de inmediato | La aplicación en todos los cálculos es parcial en esta versión. Verifica en Alertas FIFO e informa al responsable. |
-| Quieres editar los permisos de un cargo | No es posible desde aquí (tabla de solo consulta). Reasigna a la persona desde **Usuarios**. |
-| Un cambio de configuración no aparece en la auditoría | En esta versión, los cambios de configuración no generan registro de auditoría todavía. |
+| No ves la opción «Configuración» en el menú | Solicita al Jefe de Planta que verifique si tu cargo tiene habilitado el permiso **Configuración**. |
+| Cambiaste la vida útil y un lote antiguo no cambió su vencimiento | Es el comportamiento esperado: la nueva vida útil aplica a ingresos futuros, no altera pallets históricos. |
+| Intentas hacer clic directo en los checks de la tabla de Permisos | Por seguridad están en solo lectura para evitar clics accidentales; usa el botón **Editar** de la fila correspondiente. |
+| Un empleado tenía abierta una pantalla cuyo permiso le quitaste | Al recalcularse su sesión, la aplicación oculta el acceso y lo redirige automáticamente al **Panel principal** mostrando un aviso. |
+| Una alerta de stock no aparece en Alertas | Verifica que su interruptor de **Estado** esté en **Activo** y comprueba en la pestaña **Óptimo** o **Stock (mín/máx)** si el inventario actual ya cumple el umbral. |
 
-**Resultado esperado:** distingues una limitación conocida de un error, y sabes a quién avisar.
+**Resultado esperado:** administras catálogos, alertas de stock en pallets y permisos por cargo con control total y efecto inmediato.
 
 ---
 
-**Control del documento:** capítulo redactado a partir del SRS Técnico v0.3 (RF-CFG-01 a RF-CFG-05, DPO-010, DPO-018, DPO-027) y de la pantalla de Configuración de la versión actual, con datos de ejemplo. La verificación de los pasos contra el código queda **pendiente**; su pauta se registrará en el anexo [Validación de HU-10](#validacion-hu-10). La separación de alertas, la aplicación inmediata de todos los cambios (RF-CFG-05) y la auditoría de configuración corresponden al requisito y hoy son parciales o propuestas.
+**Control del documento:** capítulo actualizado y verificado contra el código al 29-12-2026 (`frontend_corte` `25b146a`, `backend_corte` `1e80a81`).
 
 ---
 
@@ -1373,19 +1397,166 @@ Después de cualquier traspaso, comprueba el resultado en **Bodega 2**, **Patio*
 | «Bodega 2 no está configurada…» / «El Patio no está configurado.» | Avisa al responsable técnico para verificar la configuración de bodegas en la base de datos. |
 | Quieres cancelar antes de guardar | Pulsa **Cancelar** o la tecla **Esc** antes de confirmar: no se modifica ningún dato. Después de confirmar, el cambio ya está guardado (un traspaso Patio ↔ Cámara puede revertirse con la ruta inversa; un desarmado en Bodega 2 se revierte armando pallets nuevos desde Bodega 2). |
 
-**Control del documento:** capítulo redactado y contrastado contra el código vigente de HU-18 al 21-12-2026 (`frontend_corte` `f15588b`, `backend_corte` `023536d`) y sus pruebas automatizadas descritas en el [anexo 9.11](#validacion-hu-18).
+**Control del documento:** capítulo redactado y contrastado contra el código vigente de HU-18 al 21-12-2026 (`frontend_corte` `f15588b`, `backend_corte` `023536d`) y sus pruebas automatizadas descritas en el [anexo 10.11](#validacion-hu-18).
+
+---
+
+<a id="organizacion-camara"></a>
+
+## 9. Organización guiada de la cámara y algoritmo de ubicación óptima — HU-05 y HU-15
+
+Este capítulo explica cómo el sistema calcula la ubicación óptima de los pallets dentro de la **Cámara de frío (Bodega 1)** a partir del inventario actual de **Cámara** y **Patio**, cómo simular la reorganización paso a paso antes de tocar la base de datos y cómo ejecutar el **Modo Guiado** para guardar cada traslado de forma segura. Corresponde a **[HU-05 — Algoritmo de sugerencia de ubicación óptima](https://trello.com/c/mSJEVpfp)** y **[HU-15 — Organización de la cámara](https://trello.com/c/5VrupLrF)**.
+
+### 9.1. Antes de comenzar
+
+Inicia sesión con tu cuenta activa siguiendo el [capítulo de acceso](#acceso). La sección **Organizar** está disponible para **todos los cargos activos**:
+
+| Cargo | Consultar plan y simulador 2D | Ejecutar Modo Guiado («Hecho — Guardar paso») |
+|---|:---:|:---:|
+| Jefe de Planta | Sí | Sí |
+| Encargado de calidad | Sí | Sí |
+| Operario / Ayudante | Sí | Sí |
+| Personal de reparto | Sí | Sí |
+
+**Cómo entrar a Organizar:**
+
+- Desde el menú lateral, selecciona **Organizar** (icono de lista ordenada).
+- Desde **Vista de Cámara**, pulsa el botón ámbar **Organizar cámara** en la barra superior derecha.
+
+**Diferencia entre «Organizar» y «Mover pallets»:**
+
+- **Organizar (HU-05 / HU-15):** el sistema calcula automáticamente la distribución óptima de toda la cámara y el ingreso de pallets desde Patio, y te guía **un paso a la vez** minimizando traslados innecesarios.
+- **Mover pallets (HU-12):** te permite mover pallets libremente a cualquier celda compatible a tu criterio (con advertencia FIFO de HU-13 cuando corresponda). El plan de **Organizar** es siempre una **guía**: puedes pausar en cualquier momento y usar **Mover pallets** si la operación en planta requiere un acomodo distinto.
+
+**Resultado esperado:** ves la pantalla **Organizar** con el subtítulo *«Guía de ubicación óptima paso a paso según orden FEFO/FIFO y zonas físicas de la cámara»* y la hora del último cálculo.
+
+### 9.2. Cómo calcula la ubicación óptima el algoritmo (HU-05)
+
+El motor de organización toma como entrada el estado real de la **Cámara de frío** y del **Patio** (con lotes en formato `AA-001` a `AA-999` y la zona horaria oficial `America/Santiago`), y aplica siempre la siguiente **jerarquía de decisión**:
+
+1. **Reglas físicas y bloqueos** (lo que no se puede violar nunca).
+2. **Zonas por tipo de envase y estilo**.
+3. **Orden FEFO/FIFO** (un pallet más antiguo nunca queda más lejos de la puerta que uno más nuevo del mismo estilo y envase).
+4. **Cercanía a la puerta y llenado compacto** (sin huecos contra la pared ni en la columna; primero se garantiza el orden y después el ahorro de traslados).
+
+#### Mapa oficial de zonas y límites de la cámara (47 lugares totales)
+
+Los máximos por posición se leen directamente desde la base de datos:
+
+| Zona / Posiciones | Envases admitidos | Niveles máximos | Reglas clave |
+|---|---|---:|---|
+| **Zona Latas (`A1–C3`)** | Cajas de latas (y especiales si `D2` está ocupado) | 1 | Nivel 1 exclusivo; nunca se apila nada encima de una lata. |
+| **Especial (`D2`)** | Estilos especiales (todo estilo distinto de Lager, IPA, Ámbar o Stout, p. ej. Kombucha o *IPA Citra*) | 1 | Si `D2` ya está ocupado, los especiales pasan a Zona Latas. |
+| **Auxiliar (`D3`)** | Cualquier pallet (barriles cuando `A5–C6` está llena o latas en emergencia) | 2 | Si entra una lata en emergencia, ocupa solo nivel 1 y bloquea el resto de la posición. |
+| **Pasillo Col. 4 (`A4`, `B4`, `C4`, `D4`)** | Barriles cuando `A5–C6` está llena, o latas en emergencia | `A4`: 4 · `B4`: 3 · `C4`: 2 · `D4`: 2 | Una lata en columna 4 ocupa toda la torre (nivel 1, sin carga encima). |
+| **Zona Barriles (`A5–C6`)** | Barril Euro, Barril Slim y Petainer (`37` lugares de barriles en total contando col. 4 y `D3`) | 4 | El barril más antiguo de cada torre queda arriba; **Petainer va siempre en el nivel superior**, nunca con otro pallet encima. |
+| **Bloqueadas (`D1`, `D5`, `D6`)** | Ninguno | 0 | `D1` corresponde al Estante de lúpulo; `D5` y `D6` son zonas de paso/puerta bloqueadas. |
+
+#### Reglas de agrupación, emergencia y desborde a Patio
+
+- **Latas agrupadas por estilo:** se ordenan con un grupo por fila (`A`, `B`, `C`); si hay más de 3 grupos, se llena desde `A1` comenzando por los grupos más grandes. Si no caben en `A1–C3`, el desborde en emergencia sigue el orden **`D3 → D4 → C4 → B4 → A4`** (priorizando perder primero las torres más bajas) y solo como último recurso quedan en **Patio** con alerta.
+- **Barriles en desborde:** si hay más barriles que lugares disponibles, quedan en **Patio** según esta prioridad:
+  1. Por estilo: primero sale **Stout**, luego **Ámbar**, luego **IPA** y al final **Lager** (incluso si tienen la misma fecha).
+  2. Dentro del mismo estilo: queda afuera el pallet más reciente (para proteger en cámara a los más antiguos).
+  3. A igualdad de estilo y fecha: queda afuera el que lleva menos horas fuera de cámara.
+  > Si llega una **Lager** con la cámara llena, el algoritmo puede proponer sacar a Patio la **Stout** más nueva aunque esté enterrada en una torre.
+- **Límites de horas fuera de cámara:** las **latas** tienen un límite fijo de **12 horas** (solo pueden permanecer afuera durante la jornada); los **barriles** y **estilos especiales** usan el máximo de horas configurado para su estilo en [Configuración](#configuracion) (por defecto: Lager/IPA `24 h`, Ámbar/Stout `72 h`, Kombucha `12 h`). Si un pallet queda afuera por falta de espacio, el aviso indica cuántas horas le quedan.
+- **Secuencia segura de movimientos:** primero salen temporalmente al Patio desde la puerta los pallets que estorban (`Temp.`), luego se llenan las zonas laterales (latas y barriles de fondo) y al final el pasillo central (`A4–D4`).
+- **Cámara ya ordenada:** si la cámara ya cumple el orden FEFO/FIFO y no hay pallets pendientes en Patio, el plan devuelve **0 traslados** y muestra **ÓPTIMO · No hay nada que mover**.
+
+### 9.3. Revisar el resumen, las alertas y el simulador 2D
+
+Al abrir **Organizar**, el sistema carga automáticamente el plan en **modo resumen** (sin modificar ningún registro en la base de datos):
+
+1. **Barra superior de acciones (colores diferenciados):**
+   - **Comenzar organización (N)** (ámbar): inicia la confirmación para entrar al Modo Guiado (aparece cuando hay al menos 1 traslado).
+   - **Recalcular** (turquesa): consulta nuevamente Cámara y Patio y regenera el plan.
+   - **Mover pallets** (azul): enlace directo a **Vista de Cámara** para acomodo manual.
+   - **¿Cómo funciona?** (violeta): despliega u oculta el panel **Guía rápida de Organización** con la leyenda visual y atajos de teclado.
+   - **Pausar y salir** (rojo/rosa, visible durante el Modo Guiado): sale conservando los pasos ya guardados.
+2. **Panel retráctil de alertas (`Alertas del plan`):** aparece sobre el mapa cuando existen alertas y puedes abrirlo o contraerlo con **Ver alertas / Ocultar alertas** para dejar espacio al mapa. Clasifica los avisos con etiquetas:
+   - **CRÍTICO:** pallets que excedieron o están por agotar sus horas fuera de cámara, latas que quedaron en Patio o inconsistencias físicas ya presentes en la cámara (el algoritmo avisa sin bloquear).
+   - **PREVENTIVO:** latas ubicadas en emergencia (`D3` o columna 4) y pallets que quedan en Patio indicando sus horas restantes.
+   - **DESORDEN:** motivos por los cuales la cámara inicial estaba desordenada (huecos contra la pared, orden FEFO/FIFO invertido, uso prematuro del pasillo central, etc.).
+   - **AVISO:** notas informativas del plan.
+3. **Mapa de Cámara de Frío (2D):** usa las mismas coordenadas **A1–D6** e iconos de envases (lata, Barril Euro, Barril Slim y Petainer) que **Vista de Cámara**.
+   - La fila **A** es el fondo de la cámara y la fila **D** está junto a la puerta.
+   - **N1** es siempre el nivel inferior (piso).
+   - El borde **rojo punteado (`SALE`)** marca el origen del paso seleccionado y el borde **ámbar (`AQUÍ`)** marca el destino exacto (incluyendo el nivel).
+4. **Barra de simulación (debajo del mapa):** permite previsualizar toda la secuencia antes de mover un solo pallet físicamente:
+   - Controles: **Ir al inicio**, **Paso anterior**, **Simular / Pausar**, **Paso siguiente**, **Ver resultado final** y selector de velocidad (`x0.5`, `x1`, `x2`, `x4`).
+   - Accesos rápidos: **Estado actual** (paso 0), **Resultado final** (último paso) y la barra deslizante de progreso.
+   - Atajos de teclado en computador: `←` y `→` (paso anterior/siguiente), `Espacio` (simular/pausar), `Inicio` / `Fin` (estado inicial/final) y `Esc` (cerrar modales o ayuda).
+5. **Panel derecho:**
+   - **Métricas del plan:** **Traslados** (en orden óptimo), **Ahorro vs. llegada** y **Ahorro vs. vaciar**.
+   - **Patio:** muestra los pallets presentes en el patio en el paso visualizado, su límite de horas fuera (`Máx. N h fuera`) y la marca **Queda en patio** si permanecerán afuera al finalizar.
+   - **Orden de guardado:** lista numerada de todos los pasos (`origen → destino`, con posición y nivel). Las etiquetas **`Emerg.`** señalan latas en emergencia y **`Temp.`** indican retiros temporales a Patio para despejar el paso. En modo resumen puedes tocar cualquier paso de la lista para verlo en el mapa.
+
+**Resultado esperado:** entiendes cuántos traslados propone el sistema, cómo quedará la cámara al terminar y qué alertas debes tener presentes antes de comenzar.
+
+### 9.4. Ejecutar la organización en Modo Guiado paso a paso (HU-15)
+
+Cuando estés listo para mover físicamente los pallets:
+
+1. Pulsa **Comenzar organización (N)** en la esquina superior derecha.
+2. En el cuadro **«¿Comenzar la organización?»**, revisa el total de pasos y el aviso de alertas activas (si las hay):
+   - Pulsa **Cancelar** (o la tecla `Esc`) si solo estabas revisando: no se modifica ningún dato.
+   - Pulsa **Sí, comenzar** para entrar al **Modo Guiado**.
+3. En el panel derecho aparece la tarjeta **Paso actual (`n de N`)** con la barra de progreso y la instrucción destacada:
+   - Ficha del pallet: **estilo**, **envase**, **Lote**, **Pallet #**, **fecha de envasado** y **unidades**.
+   - Bloques de traslado: **1. Retira de** (resaltado en rojo `SALE` en el mapa) → **2. Coloca en** (resaltado en ámbar `AQUÍ` en el mapa, indicando celda y nivel).
+   - Si aplica, verás el aviso **PREVENTIVO · Emergencia de latas** o la nota de **Movimiento temporal para despejar paso**.
+   - Debajo se anticipa **A continuación (Paso n+1)** para que puedas planificar tu recorrido.
+4. Ejecuta el movimiento físicamente con la grúa/transpaleta y pulsa el botón verde **Hecho — Guardar paso** una sola vez.
+5. Espera mientras aparece **Guardando traslado…**:
+   - Ese traslado se guarda **inmediatamente en la base de datos** (un movimiento por paso), junto con su registro de auditoría asociado a la misma organización guiada.
+   - Aparece la notificación **Paso N guardado** y la guía avanza automáticamente al paso siguiente.
+6. **Si necesitas corregir un clic accidental (Deshacer último paso):** pulsa **Deshacer último paso** debajo del botón de confirmación. El sistema verifica que la cámara no haya cambiado en paralelo (`409`), revierte exactamente el último movimiento en la base de datos (registrando el movimiento inverso y la auditoría `DESHACER_ORGANIZAR_CAMARA`) y te devuelve al paso anterior. Puedes deshacer varios pasos consecutivos dentro de la misma sesión guiada.
+7. **Si necesitas ubicar el pallet en otra posición (Elegir otra posición):** pulsa **Elegir otra posición** dentro de la tarjeta del paso actual:
+   - El mapa resalta todas las celdas físicamente válidas para ese pallet (y la opción de dejarlo en **Patio** cuando corresponde).
+   - Al elegir una celda alternativa, si ese destino rompe el orden FIFO/FEFO al quedar sobre un pallet que vence antes, aparece la advertencia modal **HU-13** para que confirmes o canceles (si confirmas, queda auditado como `MOVER_FUERA_FIFO`).
+   - Tras guardar el movimiento manual, el sistema **recalcula automáticamente** los pasos restantes desde el nuevo estado real, conservando tu historial de pasos para **Deshacer**.
+8. Al confirmar el último paso, aparece el banner **COMPLETADO · ¡Cámara organizada correctamente!** indicando el total de traslados guardados, junto con los botones **Verificar estado actual** e **Ir a Vista de Cámara**.
+
+**Resultado esperado:** cada paso físico —sugerido, manual o deshecho— queda reflejado al instante en la base de datos con trazabilidad completa en **Registro de actividad** y en el historial del pallet.
+
+### 9.5. Pausar, retomar o responder a cambios concurrentes
+
+- **Pausar y salir en cualquier momento:** pulsa **Pausar y salir** en la barra superior. Todos los pasos que ya confirmaste con **Hecho** permanecen guardados en la base de datos (la notificación te indica exactamente cuántos pasos quedaron guardados). Cuando vuelvas a **Organizar**, el algoritmo calculará automáticamente solo los pasos pendientes a partir del estado real actual.
+- **Si la cámara o el patio cambian desde otro dispositivo (concurrencia):** si mientras sigues el Modo Guiado otra persona registra un ingreso, un despacho o un movimiento, al pulsar **Hecho — Guardar paso** o **Deshacer último paso** el servidor detecta el cambio (`409`), protege la consistencia y muestra el banner **PREVENTIVO · Plan recalculado por cambio en la cámara**.
+  - Los pasos que ya habías confirmado **no se deshacen**.
+  - Los pasos restantes caducan y el sistema recalcula un nuevo plan actualizado. Revisa el nuevo plan y pulsa **Comenzar organización** para continuar.
+- **Acomodo alternativo:** puedes usar **Elegir otra posición** directamente sin salir del Modo Guiado, o pulsar **Pausar y salir** y usar **Mover pallets** en **Vista de Cámara**.
+
+### 9.6. Verificar resultados y resolver problemas
+
+Después de terminar (o pausar) la organización, revisa **Vista de Cámara**, **Patio** y, si eres Jefe de Planta, **Ingresos y Despachos** para comprobar los traslados registrados.
+
+| Situación o mensaje | Qué hacer |
+|---|---|
+| **ÓPTIMO · No hay nada que mover** | La cámara ya está ordenada y no hay pallets pendientes en Patio. No es necesario ejecutar ningún paso. |
+| **PREVENTIVO · Plan recalculado por cambio en la cámara** | Otro usuario modificó Cámara o Patio mientras organizabas. Tus pasos anteriores siguen guardados; revisa el nuevo plan y pulsa **Comenzar organización** para seguir. |
+| **CRÍTICO · Error de cálculo / No se pudo calcular la organización** | Pulsa **Reintentar** o **Recalcular**. Si el mensaje indica datos inválidos (fecha futura, posición bloqueada o falta de configuración), corrige el dato afectado o avisa al Product Owner (`@giorgiocarlins`). |
+| Un pallet ya estaba mal ubicado en la cámara antes de organizar (p. ej. una lata bajo un barril) | El algoritmo no se bloquea: avisa el problema en **Alertas del plan** y propone los traslados para dejar la cámara ordenada. |
+| Aparece la etiqueta **`Emerg.`** en un paso de latas | La zona de latas (`A1–C3`) está llena y el algoritmo está usando `D3` o columna 4 en nivel 1 como emergencia. No apiles ningún pallet encima de esa lata. |
+| Aparece la etiqueta **`Temp.`** en un paso | Es un retiro temporal al Patio para despejar una celda o reordenar una torre; ese mismo pallet volverá a entrar en un paso posterior del plan. |
+| Un pallet muestra **Queda en patio** | La cámara llegó a su capacidad máxima (`47` lugares). Revisa el aviso de horas restantes en **Alertas del plan** y prioriza despachos o traspasos a Bodega 2 (si son latas). |
+| No se pudo guardar un paso por fallo de conexión | Ese movimiento aún no se registró. Verifica tu conexión, pulsa **Recalcular** para confirmar el estado real de la cámara y retoma desde el paso pendiente. |
+| Quieres cancelar antes de empezar | Pulsa **Cancelar** en el modal **«¿Comenzar la organización?»**. No se realiza ningún cambio en la base de datos. |
+
+**Control del documento:** capítulo actualizado y contrastado contra el código al 29-12-2026 (`frontend_corte` `25b146a` / PR #31, `backend_corte` `1e80a81` / PR #17), la verificación sobre `demos/hu05` (CA-14) y la suite automatizada de 41/41 casos QA + pruebas de deshacer/destino manual descritas en el [anexo 10.12](#validacion-hu-05-15).
 
 ---
 
 <a id="validaciones"></a>
 
-## 9. Anexo: validaciones y revisión del manual
+## 10. Anexo: validaciones y revisión del manual
 
 Este anexo conserva las comprobaciones realizadas, las diferencias observadas y las pautas pendientes de revisión con un compañero. Está dirigido al equipo que mantiene el manual; no es necesario seguirlo para operar la aplicación.
 
 <a id="validacion-hu-01"></a>
 
-### 9.1. Validación de HU-01
+### 10.1. Validación de HU-01
 
 **Fecha de comprobación:** 28-09-2026 · **Edición comprobada:** 1.0
 
@@ -1442,7 +1613,7 @@ Entregar el capítulo a una persona con una cuenta de prueba asignada. Solicitar
 
 <a id="validacion-hu-02"></a>
 
-### 9.2. Validación de HU-02
+### 10.2. Validación de HU-02
 
 **Historia:** [HU-02 — Gestión de usuarios, roles y permisos (3 SP)](https://trello.com/c/6ND3asV2).
 
@@ -1502,7 +1673,7 @@ En un entorno de prueba con cuentas desechables y al menos un jefe activo, entre
 
 <a id="validacion-hu-03"></a>
 
-### 9.3. Validación de HU-03
+### 10.3. Validación de HU-03
 
 **Fecha de comprobación:** 28-09-2026 · **Edición comprobada:** 1.0
 
@@ -1553,7 +1724,7 @@ Criterio de aceptación: la persona completa el recorrido sin instrucciones adic
 
 <a id="validacion-hu-06"></a>
 
-### 9.4. Validación de HU-06
+### 10.4. Validación de HU-06
 
 **Historia:** [HU-06 — Gemelo Digital 2D — Bodega 1](https://trello.com/c/bUMsBE5E).
 
@@ -1591,7 +1762,7 @@ Solicitar que, usando solo el capítulo 4, entre a la cámara, distinga pallets 
 
 <a id="validacion-hu-11"></a>
 
-### 9.5. Validación de HU-11
+### 10.5. Validación de HU-11
 
 **Historia:** [HU-11 — Despacho de pallets (1 y varios) (5 SP)](https://trello.com/c/3jhBa3jN).
 
@@ -1667,7 +1838,7 @@ En un entorno de pruebas aislado, preparar pallets de lata y barril, al menos do
 
 <a id="validacion-hu-14"></a>
 
-### 9.6. Validación de HU-14 — pendiente
+### 10.6. Validación de HU-14 — pendiente
 
 **Historia:** HU-14 — Alertas FEFO/FIFO y de vencimiento (5 SP).
 
@@ -1693,7 +1864,7 @@ Entregar el capítulo 6 y solicitar: «Consulta el resumen del Panel principal y
 
 <a id="validacion-hu-10"></a>
 
-### 9.7. Validación de HU-10 — pendiente
+### 10.7. Validación de HU-10 — pendiente
 
 **Historia:** HU-10 — Configuración Data-Driven de parámetros (5 SP).
 
@@ -1721,7 +1892,7 @@ Entregar el capítulo 7 y solicitar: «Abre Configuración, agrega un estilo de 
 
 <a id="validacion-hu-04"></a>
 
-### 9.8. Revisión de HU-04 — ingreso masivo a Patio
+### 10.8. Revisión de HU-04 — ingreso masivo a Patio
 
 **Historia:** [HU-04 — Ingreso masivo](https://trello.com/c/ZSnLfp7P), ubicada en **In progress** al 20-10-2026. El checklist de desarrollo de la tarjeta figura completado, pero la validación del Product Owner y la prueba formal del flujo siguen pendientes en Trello.
 
@@ -1746,7 +1917,7 @@ Solicitar después a una persona ajena a la redacción que complete el recorrido
 
 <a id="validacion-hu-08"></a>
 
-### 9.9. Validación de HU-08
+### 10.9. Validación de HU-08
 
 **Historia:** HU-08 — Detalle extendido del lote y búsqueda de lote (Trello, checklist «Criterios de Aceptación (PO)»).
 
@@ -1788,7 +1959,7 @@ Entregar la sección 4.9 y una cuenta de prueba, y solicitar: «Busca el lote qu
 
 <a id="validacion-hu-09"></a>
 
-### 9.10. Validación de HU-09
+### 10.10. Validación de HU-09
 
 **Historia:** HU-09 — Gestión de ingresos del Patio (Trello, checklist «Criterios de Aceptación (PO)»).
 
@@ -1831,7 +2002,7 @@ Entregar la sección 4.10 y una cuenta de prueba, y solicitar: «Registra un pal
 
 <a id="validacion-hu-18"></a>
 
-### 9.11. Validación de HU-18
+### 10.11. Validación de HU-18
 
 **Historia:** HU-18 — Bodega 2 y traspasos entre ubicaciones.
 
@@ -1862,5 +2033,34 @@ Entregar la sección 4.10 y una cuenta de prueba, y solicitar: «Registra un pal
 #### Revisión con un compañero — pendiente
 
 Entregar el capítulo 8 y una cuenta de prueba con cargo **Encargado de calidad** o **Jefe de Planta**, y solicitar: «Consulta Bodega 2, desarma un pallet de latas desde Patio hacia Bodega 2, vuelve a armar 105 cajas hacia Patio comprobando la vista previa de 72 + 33, ingresa un pallet de Patio a Cámara en el mapa 2D y devuélvelo a Patio con el atajo del detalle, usando solo el manual».
+
+**Revisor, fecha y observaciones:** pendientes.
+
+<a id="validacion-hu-05-15"></a>
+
+### 10.12. Validación de HU-05 y HU-15
+
+**Historias:** [HU-05 — Algoritmo de sugerencia de ubicación óptima](https://trello.com/c/mSJEVpfp) y [HU-15 — Organización de la cámara](https://trello.com/c/5VrupLrF) (Trello, checklists «Criterios de Aceptación (PO)»).
+
+**Fecha:** 22-12-2026 · **Edición del manual:** 2.2. Se contrastó el capítulo 9 contra el código integrado en `main` (`backend_corte` `8e98241` / PR #16 y `frontend_corte` `ff97865` / PR #30), contra la batería de pruebas automatizadas del backend (`npm run build && npm test`: **90/90 pruebas aprobadas**), la verificación de tipos y pruebas del frontend (`tsc --noEmit`, `apilado.test.ts`, `posiciones-camara.test.ts`, `traspasos.test.ts`) y los casos de prueba registrados en la planilla oficial de QA (`CORTE_Sprint2_Casos_de_Prueba_PLANTILLA`, pestañas `HU-05` con 21 casos y `HU-15` con 18 casos).
+
+#### Comprobaciones automatizadas y de prototipo contrastadas
+
+| Suite / Verificación | Criterios verificados | Resultado |
+|---|---|---|
+| `tests/organizacion-motor.test.ts` (16 pruebas) | HU-05 CA-01 a CA-16 y regresiones HU-15: layout de `47` lugares (`37` barriles), bloqueos `D1/D5/D6`, tope `D4 <= 2`, Petainer siempre al tope (12 Petainers + 10 barriles → 11 arriba, 1 en patio), cascada de latas en emergencia (`D3 → D4 → C4 → B4 → A4 → patio`), prioridad de salida a patio (`Stout → Ámbar → IPA → Lager`), 0 traslados si ya está ordenada, rechazo de datos inválidos, rendimiento `<= 1000 ms` con cámara llena + 10 en patio, umbrales de horas fuera desde BD, estilos especiales (`IPA Citra`, `Kombucha`), formato de lote `AA-XXX` y prevención de pasos `origen === destino` | Aprobado (22-12-2026) |
+| Prototipo `demos/hu05/ejemplos/bordes` y `demos/hu05/dataset/csv` | HU-05 CA-14: verificación exhaustiva sobre los **37 casos de borde** y **61 casos del dataset** del prototipo | Aprobado — **0 anomalías físicas** (21-12-2026) |
+| Pruebas E2E en vivo contra MySQL (`GET /api/organizacion/plan` y `POST /api/organizacion/paso`) | HU-15 CA-01 a CA-11: acceso para los 4 cargos activos, persistencia paso a paso con movimiento y auditoría agrupada, rechazo `409` por concurrencia sin revertir pasos previos y 6 casos de borde críticos (`D04`, `E03`, `A05`, `A10`, `B04`, `G01`) | Aprobado (21-12-2026) |
+| Frontend (`tsc --noEmit` + pruebas de mapa y apilado) | Coordenadas unificadas `A1–D6`, capacidad `47`, `D4 <= 2`, renombrado **Mover pallets** y rutas `/organizar` y `/camara` | Aprobado (22-12-2026) |
+
+#### Límites de la versión documentada
+
+- El criterio opcional **HU-15 CA-02b** (*«Recalcular con otro orden»*) quedó catalogado como ideal y no bloqueante según Trello; el botón **Recalcular** regenera el plan óptimo desde el estado actual de Cámara y Patio.
+- Las capturas de pantalla definitivas de la vista `/organizar` y del Modo Guiado quedan pendientes de incorporar en `Manuales/imagenes/hu-05-15/`.
+- En la planilla oficial de QA (`HU-05` y `HU-15`), los primeros casos ya cuentan con validación manual y el resto queda listo para cierre formal por QA sobre `main`.
+
+#### Revisión con un compañero — pendiente
+
+Entregar el capítulo 9 y una cuenta de prueba con cualquier cargo activo, y solicitar: «Entra a Organizar, revisa las alertas del plan y simula los traslados hasta el Resultado final, inicia el Modo Guiado confirmando el modal, guarda el primer paso con Hecho, pausa y comprueba que al volver solo quedan los pasos pendientes, usando solo el manual».
 
 **Revisor, fecha y observaciones:** pendientes.
